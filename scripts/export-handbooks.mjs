@@ -1,0 +1,1 @@
+import{domains}from'../shared/academy.js';import{handbook}from'../shared/handbooks.js';import fs from'node:fs';fs.writeFileSync(new URL('./handbook-content.json',import.meta.url),JSON.stringify(domains.map(d=>handbook(d.id)),null,2));

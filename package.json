@@ -1,0 +1,44 @@
+{
+  "name": "placement-path",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "vite --host 0.0.0.0 --port 4173",
+    "build": "vite build",
+    "server": "node --env-file=.env server/index.js",
+    "seed": "node --env-file=.env server/seed.js",
+    "import:class": "node --env-file=.env scripts/import-class-db.mjs",
+    "start:local": "npm run server",
+    "start:all": "npm run server & npm run dev"
+  },
+  "dependencies": {
+    "@radix-ui/react-dialog": "^1.1.6",
+    "@tailwindcss/vite": "^4.0.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^0.468.0",
+    "mongoose": "^8.9.5",
+    "multer": "^2.0.2",
+    "pdf-parse": "1.1.1",
+    "pdfjs-dist": "^4.10.38",
+    "pyodide": "^314.0.7",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^2.15.0",
+    "sql.js": "^1.14.2",
+    "tailwindcss": "^4.0.0",
+    "vite": "^6.0.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "^11.3.0"
+  }
+}

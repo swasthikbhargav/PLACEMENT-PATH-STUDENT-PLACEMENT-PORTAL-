@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {resumeGuidance} from '../shared/resumeGuidance.js';
+const plan=resumeGuidance({skills:['Python','SQL'],extraction:{fullText:'Ananya Kumar\nSkills: Python, SQL\nProject: Student database using SQL joins.'},checks:[['Projects',true],['Education',false]]});
+assert.equal(plan.recommendations.find(r=>r.id==='sql').detected,true);
+assert.equal(plan.recommendations.find(r=>r.id==='dsa').detected,false,'programming language alone does not prove DSA knowledge');
+assert.equal(plan.recommendations.find(r=>r.id==='oops').detected,false);
+assert.equal(plan.recommendations.at(-1).id,'sql','unmentioned areas are prioritized');
+assert.equal(plan.improvements.length,1);
+assert.equal(plan.improvements[0].name,'Education');
+const changed=resumeGuidance({skills:[],extraction:{fullText:'Algorithms, encapsulation, operating systems, DNS, AWS, logical reasoning'}});
+assert.equal(changed.recommendations.find(r=>r.id==='dsa').detected,true);
+assert.equal(changed.recommendations.find(r=>r.id==='sql').detected,false);
+assert.equal(resumeGuidance({extraction:{fullText:'positive outlook and interpersonal skills'}}).recommendations.find(r=>r.id==='os').detected,false);
+assert.equal(resumeGuidance().recommendations.length,7);
+assert.ok(plan.recommendations.every(r=>r.learn&&r.proof));
+console.log('PASS: resume evidence, priority changes, skill-gap suggestions, truthful language evidence and missing-section advice.');

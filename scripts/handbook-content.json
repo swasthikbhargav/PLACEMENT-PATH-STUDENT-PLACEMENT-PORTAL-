@@ -1,0 +1,2509 @@
+[
+  {
+    "title": "Data structures & algorithms — practical handbook",
+    "subtitle": "Concepts, worked examples, executable practice and assessment preparation",
+    "domain": "dsa",
+    "sections": [
+      {
+        "title": "Choose a representation",
+        "text": "Start by writing the input, output and constraints. Arrays work well for indexed access and sequential scans. A hash map is useful when you need frequencies or fast lookups. A stack models the most recent unfinished action; a queue processes work in arrival order. The choice should follow the operation you need, not the last technique you practiced. For each approach, identify what must be remembered between steps and whether that state grows with the input. A sorted input may enable two pointers or binary search, but sorting changes order and has a cost. If original indices matter, store them before sorting."
+      },
+      {
+        "title": "Build a correct baseline",
+        "text": "First describe a simple correct algorithm, even if it is quadratic. Use it to clarify the specification and expected output. Then identify repeated work. A nested loop that repeatedly sums ranges suggests prefix sums or a sliding window. A repeated membership scan suggests a set. Do not optimize away important cases: duplicates, negative numbers and empty input often invalidate shortcuts. Write an invariant such as “best is the largest value in the processed prefix.” An invariant is a statement that remains true as the algorithm advances, and it makes correctness easier to explain."
+      },
+      {
+        "title": "Complexity and constraints",
+        "text": "Count how many times an element can be visited. Two nested loops do not automatically imply quadratic time if their pointers only move forward overall. A sliding-window loop can be linear even with a nested while loop. Hash-map operations are average constant time, not an unconditional worst-case guarantee. Sorting is usually O(n log n). State auxiliary space separately from output space. When constraints are unclear, state your assumptions. Avoid claiming an algorithm is optimal without explaining the lower bound or comparing the available approaches."
+      },
+      {
+        "title": "Testing a solution",
+        "text": "Write tests that separate plausible wrong solutions from the correct one. For second-largest distinct, include [5,5], [5,3,5], [-3,-1,-2] and a one-element input. For maximum-window sum, include all-negative values; initializing the best answer to zero would be wrong. For binary search, test both boundaries and a missing value. A passing sample proves only that sample. Read a failed test by comparing expected and actual state, then dry-run the smallest counterexample instead of randomly changing the code."
+      },
+      {
+        "title": "Arrays & traversal",
+        "text": "Use indices to access elements in constant time. Traverse once when every element must be inspected. A Python list grows dynamically; inserting at the front shifts later elements.\n\nWorked example\nTrack the largest value in [4, 9, 2]. Start with 4; compare 9 and update; compare 2 and keep 9. One pass, constant extra space.\n\nCommon mistakes\nDry-run empty inputs, one element, duplicates and negative values. State the time and space complexity before submitting.",
+        "code": "def largest(a):\n    return max(a) if a else None"
+      },
+      {
+        "title": "Strings & frequency maps",
+        "text": "Strings are sequences of characters. Frequency maps count occurrences with average constant-time dictionary operations. Build counts before checking anagrams or finding unique characters.\n\nWorked example\nbanana gives b:1, a:3, n:2. A second scan finds b as the first character with count one.\n\nCommon mistakes\nDry-run empty inputs, one element, duplicates and negative values. State the time and space complexity before submitting.",
+        "code": "counts = {}\nfor c in \"banana\":\n    counts[c] = counts.get(c, 0) + 1"
+      },
+      {
+        "title": "Two pointers",
+        "text": "Use two indices to narrow a search or rearrange data. For a sorted array, compare the outer pair with the target. Move the left pointer when the sum is too small, otherwise move the right pointer.\n\nWorked example\nFor [1, 3, 5, 8] and target 9, the outer pair is 1 + 8. The answer is found immediately. Sorting is a precondition for this directional rule.\n\nCommon mistakes\nDry-run empty inputs, one element, duplicates and negative values. State the time and space complexity before submitting.",
+        "code": "left, right = 0, len(a)-1\nwhile left < right:\n    total = a[left] + a[right]\n    if total == target: break\n    if total < target: left += 1\n    else: right -= 1"
+      },
+      {
+        "title": "Sliding window",
+        "text": "Maintain a contiguous segment and update its state as boundaries move. A fixed-size window subtracts the departing value and adds the arriving value. This avoids summing each window from scratch.\n\nWorked example\nFor [2, 1, 5, 1] with k=2, window sums are 3, 6, 6. The maximum is 6. Variable windows work when a valid shrink rule exists.\n\nCommon mistakes\nDry-run empty inputs, one element, duplicates and negative values. State the time and space complexity before submitting.",
+        "code": "window = sum(a[:k])\nbest = window\nfor i in range(k, len(a)):\n    window += a[i] - a[i-k]\n    best = max(best, window)"
+      },
+      {
+        "title": "Prefix sums",
+        "text": "Prefix sums store totals up to each position. With prefix[0]=0, the sum from l through r equals prefix[r+1]-prefix[l]. A frequency map of prefix sums can count subarrays with a target sum, even with negative values.\n\nWorked example\nFor [2, -1, 4], prefixes are [0, 2, 1, 5]. The sum of indices 1 through 2 is 5 - 2 = 3.\n\nCommon mistakes\nDry-run empty inputs, one element, duplicates and negative values. State the time and space complexity before submitting.",
+        "code": "prefix = [0]\nfor value in a:\n    prefix.append(prefix[-1] + value)\nanswer = prefix[r+1] - prefix[l]"
+      },
+      {
+        "title": "Binary search",
+        "text": "Binary search halves a sorted search interval. Compare the middle value with the target, then discard the impossible half. Maintain inclusive bounds and stop when low exceeds high.\n\nWorked example\nSearch 7 in [1,3,5,7,9]. Mid is 5, so discard indices 0–2. Next midpoint reaches 7.\n\nCommon mistakes\nDry-run empty inputs, one element, duplicates and negative values. State the time and space complexity before submitting.",
+        "code": "lo, hi = 0, len(a)-1\nwhile lo <= hi:\n    mid = (lo + hi)//2\n    if a[mid] == target: return mid\n    if a[mid] < target: lo = mid + 1\n    else: hi = mid - 1\nreturn -1"
+      },
+      {
+        "title": "Stacks & balanced brackets",
+        "text": "A stack follows last-in, first-out. Push opening brackets, then pop and compare whenever you see a closing bracket. Reject a mismatch or an empty stack before a close.\n\nWorked example\n([]) is balanced: push (, push [, match ], then match ). ([)] fails because ) does not match the most recent opening bracket [.\n\nCommon mistakes\nDry-run empty inputs, one element, duplicates and negative values. State the time and space complexity before submitting.",
+        "code": "stack = []\nstack.append(\"(\")\nlast = stack.pop()"
+      },
+      {
+        "title": "Linked lists",
+        "text": "Each node stores data and a link to the next node. Lists allow constant-time insertion after a known node, but locating a node by index takes a traversal. To reverse a list, preserve next before changing the link.\n\nWorked example\nA → B → C becomes C → B → A by reversing each next pointer. Keep previous, current and next references.\n\nCommon mistakes\nDry-run empty inputs, one element, duplicates and negative values. State the time and space complexity before submitting.",
+        "code": "prev, current = None, head\nwhile current:\n    nxt = current.next\n    current.next = prev\n    prev, current = current, nxt\nhead = prev"
+      },
+      {
+        "title": "Trees & breadth-first search",
+        "text": "Trees represent hierarchical relationships without cycles. Breadth-first search visits level by level with a queue. Depth-first traversal explores one branch before returning. In a binary search tree, left descendants are smaller and right descendants are larger under its ordering rule.\n\nWorked example\nFor root 4 with children 2 and 6, level-order traversal is [4,2,6]. A queue first holds the root, then its children.\n\nCommon mistakes\nDry-run empty inputs, one element, duplicates and negative values. State the time and space complexity before submitting.",
+        "code": "from collections import deque\nq = deque([root])\nwhile q:\n    node = q.popleft()\n    if node.left: q.append(node.left)\n    if node.right: q.append(node.right)"
+      },
+      {
+        "title": "Dynamic programming",
+        "text": "Dynamic programming reuses solutions to overlapping subproblems. Define a state, a recurrence and base cases. Memoization stores recursive results; tabulation fills a table in dependency order.\n\nWorked example\nFor climbing n stairs using 1 or 2 steps, ways(n)=ways(n-1)+ways(n-2). With ways(0)=1 and ways(1)=1, ways(4)=5.\n\nCommon mistakes\nDry-run empty inputs, one element, duplicates and negative values. State the time and space complexity before submitting.",
+        "code": "a, b = 1, 1\nfor step in range(2, n+1):\n    a, b = b, a+b\nreturn b"
+      },
+      {
+        "title": "Worked task 1: Sum all values",
+        "text": "Read n followed by n integers. Print their sum.\nExample input for this variation:\n5\n111 114 109 118 114\nExpected output: 566\n\nExpected outputs for the test fixtures: 566 | 225 | 466\n\nReasoning\nParse the count, then the values. Choose an appropriate traversal or data structure. Test negative numbers, repeated values and input order. The test cases are bounded practice checks, not a proof for every possible input."
+      },
+      {
+        "title": "Worked task 2: Largest value",
+        "text": "Read n followed by n integers. Print the largest value. n is at least 1.\nExample input for this variation:\n5\n118 121 116 125 121\nExpected output: 125\n\nExpected outputs for the test fixtures: 125 | 120 | 126\n\nReasoning\nParse the count, then the values. Choose an appropriate traversal or data structure. Test negative numbers, repeated values and input order. The test cases are bounded practice checks, not a proof for every possible input."
+      },
+      {
+        "title": "Worked task 3: Count even values",
+        "text": "Read n followed by n integers. Print how many are even.\nExample input for this variation:\n5\n125 128 123 132 128\nExpected output: 3\n\nExpected outputs for the test fixtures: 3 | 2 | 2\n\nReasoning\nParse the count, then the values. Choose an appropriate traversal or data structure. Test negative numbers, repeated values and input order. The test cases are bounded practice checks, not a proof for every possible input."
+      },
+      {
+        "title": "Worked task 4: Second distinct maximum",
+        "text": "Read n followed by n integers. Print the second largest distinct value, or NONE if absent.\nExample input for this variation:\n5\n132 135 130 139 135\nExpected output: 135\n\nExpected outputs for the test fixtures: 135 | 131 | 137\n\nReasoning\nParse the count, then the values. Choose an appropriate traversal or data structure. Test negative numbers, repeated values and input order. The test cases are bounded practice checks, not a proof for every possible input."
+      },
+      {
+        "title": "Worked task 5: Reverse the sequence",
+        "text": "Read n followed by n integers. Print them in reverse order separated by spaces.\nExample input for this variation:\n5\n139 142 137 146 142\nExpected output: 142 146 137 142 139\n\nExpected outputs for the test fixtures: 142 146 137 142 139 | 138 0 141 -139 141 | 147 143 144 144\n\nReasoning\nParse the count, then the values. Choose an appropriate traversal or data structure. Test negative numbers, repeated values and input order. The test cases are bounded practice checks, not a proof for every possible input."
+      },
+      {
+        "title": "Worked task 6: Remove duplicate values",
+        "text": "Read n followed by n integers. Print distinct values in first-appearance order separated by spaces.\nExample input for this variation:\n5\n146 149 144 153 149\nExpected output: 146 149 144 153\n\nExpected outputs for the test fixtures: 146 149 144 153 | 148 -146 0 145 | 151 150 154\n\nReasoning\nParse the count, then the values. Choose an appropriate traversal or data structure. Test negative numbers, repeated values and input order. The test cases are bounded practice checks, not a proof for every possible input."
+      },
+      {
+        "title": "Worked task 7: Prefix totals",
+        "text": "Read n followed by n integers. Print the running totals separated by spaces.\nExample input for this variation:\n5\n153 156 151 160 156\nExpected output: 153 309 460 620 776\n\nExpected outputs for the test fixtures: 153 309 460 620 776 | 155 2 157 157 309 | 158 316 473 634\n\nReasoning\nParse the count, then the values. Choose an appropriate traversal or data structure. Test negative numbers, repeated values and input order. The test cases are bounded practice checks, not a proof for every possible input."
+      },
+      {
+        "title": "Worked task 8: Maximum adjacent pair",
+        "text": "Read n followed by n integers, n >= 2. Print the largest sum of two adjacent values.\nExample input for this variation:\n5\n160 163 158 167 163\nExpected output: 330\n\nExpected outputs for the test fixtures: 330 | 162 | 332\n\nReasoning\nParse the count, then the values. Choose an appropriate traversal or data structure. Test negative numbers, repeated values and input order. The test cases are bounded practice checks, not a proof for every possible input."
+      },
+      {
+        "title": "Worked task 9: Frequency of the first value",
+        "text": "Read n followed by n integers. Print how often the first value appears.\nExample input for this variation:\n5\n167 170 165 174 170\nExpected output: 1\n\nExpected outputs for the test fixtures: 1 | 2 | 2\n\nReasoning\nParse the count, then the values. Choose an appropriate traversal or data structure. Test negative numbers, repeated values and input order. The test cases are bounded practice checks, not a proof for every possible input."
+      },
+      {
+        "title": "Worked task 10: Ascending order",
+        "text": "Read n followed by n integers. Print the values sorted ascending, keeping duplicates.\nExample input for this variation:\n5\n174 177 172 181 177\nExpected output: 172 174 177 177 181\n\nExpected outputs for the test fixtures: 172 174 177 177 181 | -174 0 173 176 176 | 178 179 179 182\n\nReasoning\nParse the count, then the values. Choose an appropriate traversal or data structure. Test negative numbers, repeated values and input order. The test cases are bounded practice checks, not a proof for every possible input."
+      },
+      {
+        "title": "Independent practice and review",
+        "text": "1. Sum all values\nRead n followed by n integers. Print their sum.\nExample input for this variation:\n5\n212 215 210 219 215\nExpected output: 1071\n\n2. Largest value\nRead n followed by n integers. Print the largest value. n is at least 1.\nExample input for this variation:\n5\n219 222 217 226 222\nExpected output: 226\n\n3. Count even values\nRead n followed by n integers. Print how many are even.\nExample input for this variation:\n5\n226 229 224 233 229\nExpected output: 2\n\n4. Second distinct maximum\nRead n followed by n integers. Print the second largest distinct value, or NONE if absent.\nExample input for this variation:\n5\n233 236 231 240 236\nExpected output: 236\n\n5. Reverse the sequence\nRead n followed by n integers. Print them in reverse order separated by spaces.\nExample input for this variation:\n5\n240 243 238 247 243\nExpected output: 243 247 238 243 240\n\n6. Remove duplicate values\nRead n followed by n integers. Print distinct values in first-appearance order separated by spaces.\nExample input for this variation:\n5\n247 250 245 254 250\nExpected output: 247 250 245 254\n\n7. Prefix totals\nRead n followed by n integers. Print the running totals separated by spaces.\nExample input for this variation:\n5\n254 257 252 261 257\nExpected output: 254 511 763 1024 1281\n\n8. Maximum adjacent pair\nRead n followed by n integers, n >= 2. Print the largest sum of two adjacent values.\nExample input for this variation:\n5\n261 264 259 268 264\nExpected output: 532\n\n9. Frequency of the first value\nRead n followed by n integers. Print how often the first value appears.\nExample input for this variation:\n5\n268 271 266 275 271\nExpected output: 1\n\n10. Ascending order\nRead n followed by n integers. Print the values sorted ascending, keeping duplicates.\nExample input for this variation:\n5\n275 278 273 282 278\nExpected output: 273 275 278 278 282\n\nContinue in the Question bank to submit solutions, receive immediate feedback and unlock your next set of 50. Record why a solution failed, not only whether it passed."
+      },
+      {
+        "title": "Assessment checklist",
+        "text": "Before your assessment, explain the main concepts without reading the guide, solve at least three unfamiliar variants, and review every failed test.\n\nThe portal assessment is self-directed practice, not a proctored examination. Your certificate records the percentage achieved on the submitted tasks. It does not certify job eligibility or represent an accredited college award."
+      }
+    ]
+  },
+  {
+    "title": "Object-oriented programming — illustrated essentials",
+    "subtitle": "50 short definitions, real-world examples and visual diagrams. Follow the numbered path from basics to interview concepts.",
+    "domain": "oops",
+    "sections": [
+      {
+        "title": "Class",
+        "text": "SHORT DEFINITION\nA definition describing the state and behavior of a type of object.\n\nREAL-WORLD EXAMPLE\nA Student class describes student details and actions.",
+        "diagram": [
+          "Class",
+          "Create object",
+          "Student instance"
+        ]
+      },
+      {
+        "title": "Object",
+        "text": "SHORT DEFINITION\nAn instance with its own identity and state and access to defined behavior.\n\nREAL-WORLD EXAMPLE\nTwo Student objects store different register numbers.",
+        "diagram": [
+          "Class",
+          "Object A",
+          "Object B"
+        ]
+      },
+      {
+        "title": "Attribute",
+        "text": "SHORT DEFINITION\nA named piece of state associated with an object or class.\n\nREAL-WORLD EXAMPLE\nA Student object stores a name attribute.",
+        "diagram": [
+          "Object",
+          "Attribute",
+          "Value"
+        ]
+      },
+      {
+        "title": "Method",
+        "text": "SHORT DEFINITION\nA function associated with a type or object that describes behavior.\n\nREAL-WORLD EXAMPLE\nAn account exposes a withdraw method.",
+        "diagram": [
+          "Object",
+          "Method call",
+          "Behavior"
+        ]
+      },
+      {
+        "title": "Encapsulation",
+        "text": "SHORT DEFINITION\nBundling state and behavior while controlling access to internal details.\n\nREAL-WORLD EXAMPLE\nAn account validates deposits instead of exposing balance edits.",
+        "diagram": [
+          "Private state",
+          "Public method",
+          "Valid update"
+        ]
+      },
+      {
+        "title": "Abstraction",
+        "text": "SHORT DEFINITION\nExposing essential behavior while hiding implementation details.\n\nREAL-WORLD EXAMPLE\nA payment interface hides the gateway's network calls.",
+        "diagram": [
+          "Client",
+          "Interface",
+          "Hidden implementation"
+        ]
+      },
+      {
+        "title": "Inheritance",
+        "text": "SHORT DEFINITION\nDefining a type using or extending behavior from a base type.\n\nREAL-WORLD EXAMPLE\nA SavingsAccount specializes an Account.",
+        "diagram": [
+          "Base type",
+          "Derived type",
+          "Special behavior"
+        ]
+      },
+      {
+        "title": "Polymorphism",
+        "text": "SHORT DEFINITION\nUsing a common interface with different implementations.\n\nREAL-WORLD EXAMPLE\nEmail and SMS objects both implement send.",
+        "diagram": [
+          "Shared interface",
+          "Email sender",
+          "SMS sender"
+        ]
+      },
+      {
+        "title": "Constructor",
+        "text": "SHORT DEFINITION\nInitialization logic used when creating an object.\n\nREAL-WORLD EXAMPLE\nA new Account validates its initial balance.",
+        "diagram": [
+          "Creation",
+          "Constructor",
+          "Valid object"
+        ]
+      },
+      {
+        "title": "Destructor",
+        "text": "SHORT DEFINITION\nCleanup logic associated with an object's destruction in languages that support it.\n\nREAL-WORLD EXAMPLE\nA C++ object releases a file handle in its destructor.",
+        "diagram": [
+          "Object lifetime",
+          "Destruction",
+          "Resource release"
+        ]
+      },
+      {
+        "title": "Access modifier",
+        "text": "SHORT DEFINITION\nA language mechanism controlling visibility of members.\n\nREAL-WORLD EXAMPLE\nA Java private field cannot be directly accessed by unrelated code.",
+        "diagram": [
+          "Member",
+          "Access rule",
+          "Caller"
+        ]
+      },
+      {
+        "title": "Public member",
+        "text": "SHORT DEFINITION\nA member exposed to code allowed to access its enclosing type.\n\nREAL-WORLD EXAMPLE\nA public deposit method is part of an account API.",
+        "diagram": [
+          "Caller",
+          "Public method",
+          "Object"
+        ]
+      },
+      {
+        "title": "Private member",
+        "text": "SHORT DEFINITION\nA member restricted by a language's private-access rules.\n\nREAL-WORLD EXAMPLE\nAn account keeps its balance field private.",
+        "diagram": [
+          "Caller",
+          "Public API",
+          "Private state"
+        ]
+      },
+      {
+        "title": "Protected member",
+        "text": "SHORT DEFINITION\nA member with restricted access typically including derived classes, with language-specific rules.\n\nREAL-WORLD EXAMPLE\nA subclass accesses a protected helper in its base class.",
+        "diagram": [
+          "Base member",
+          "Access rules",
+          "Subclass"
+        ]
+      },
+      {
+        "title": "Instance variable",
+        "text": "SHORT DEFINITION\nState belonging to an individual object.\n\nREAL-WORLD EXAMPLE\nEach student object has its own name.",
+        "diagram": [
+          "Object A state",
+          "Separate storage",
+          "Object B state"
+        ]
+      },
+      {
+        "title": "Static variable",
+        "text": "SHORT DEFINITION\nState associated with a class rather than individual instances.\n\nREAL-WORLD EXAMPLE\nA Java class tracks a shared count of created objects.",
+        "diagram": [
+          "Class",
+          "Shared counter",
+          "Instances"
+        ]
+      },
+      {
+        "title": "Instance method",
+        "text": "SHORT DEFINITION\nBehavior invoked for a specific object and able to use its instance state.\n\nREAL-WORLD EXAMPLE\nA student object returns its own display name.",
+        "diagram": [
+          "Object",
+          "Instance method",
+          "Object state"
+        ]
+      },
+      {
+        "title": "Static method",
+        "text": "SHORT DEFINITION\nA method associated with a class rather than an individual instance.\n\nREAL-WORLD EXAMPLE\nA Java utility class exposes a static conversion method.",
+        "diagram": [
+          "Class",
+          "Static method",
+          "Result"
+        ]
+      },
+      {
+        "title": "Method overloading",
+        "text": "SHORT DEFINITION\nUsing the same method name with different parameter lists in languages supporting it.\n\nREAL-WORLD EXAMPLE\nJava defines print(int) and print(String).",
+        "diagram": [
+          "Method name",
+          "Parameter types",
+          "Selected overload"
+        ]
+      },
+      {
+        "title": "Method overriding",
+        "text": "SHORT DEFINITION\nProviding a subtype implementation of an inherited overridable method.\n\nREAL-WORLD EXAMPLE\nA Java subclass overrides a base render method.",
+        "diagram": [
+          "Base contract",
+          "Override",
+          "Subclass behavior"
+        ]
+      },
+      {
+        "title": "Dynamic dispatch",
+        "text": "SHORT DEFINITION\nSelecting an overridden method using the runtime object type.\n\nREAL-WORLD EXAMPLE\nA base reference holding a child object calls the child's override.",
+        "diagram": [
+          "Base reference",
+          "Runtime type",
+          "Override"
+        ]
+      },
+      {
+        "title": "Compile-time binding",
+        "text": "SHORT DEFINITION\nResolving a call or operation during compilation when language rules permit.\n\nREAL-WORLD EXAMPLE\nJava overload selection uses declared argument types.",
+        "diagram": [
+          "Declared types",
+          "Compiler",
+          "Selected signature"
+        ]
+      },
+      {
+        "title": "Interface",
+        "text": "SHORT DEFINITION\nA contract specifying capabilities without requiring one shared implementation.\n\nREAL-WORLD EXAMPLE\nA storage interface supports both local and cloud storage.",
+        "diagram": [
+          "Contract",
+          "Local storage",
+          "Cloud storage"
+        ]
+      },
+      {
+        "title": "Abstract class",
+        "text": "SHORT DEFINITION\nA class intended as a base that cannot be directly instantiated under its language rules.\n\nREAL-WORLD EXAMPLE\nA Java abstract Shape defines shared state and an abstract area method.",
+        "diagram": [
+          "Abstract base",
+          "Concrete subtype",
+          "Object"
+        ]
+      },
+      {
+        "title": "Abstract method",
+        "text": "SHORT DEFINITION\nA method declaration requiring an implementation in a concrete subtype.\n\nREAL-WORLD EXAMPLE\nEach concrete Shape implements area.",
+        "diagram": [
+          "Required method",
+          "Subtype",
+          "Implementation"
+        ]
+      },
+      {
+        "title": "Concrete class",
+        "text": "SHORT DEFINITION\nA fully implementable type that can be instantiated under its language rules.\n\nREAL-WORLD EXAMPLE\nA Circle class provides all required Shape methods.",
+        "diagram": [
+          "Concrete class",
+          "Constructor",
+          "Object"
+        ]
+      },
+      {
+        "title": "Composition",
+        "text": "SHORT DEFINITION\nA relationship where an object owns components with closely related lifetimes.\n\nREAL-WORLD EXAMPLE\nA document owns its internal page objects.",
+        "diagram": [
+          "Whole",
+          "Owned parts",
+          "Shared lifetime"
+        ]
+      },
+      {
+        "title": "Aggregation",
+        "text": "SHORT DEFINITION\nA relationship grouping objects that can exist independently of the group.\n\nREAL-WORLD EXAMPLE\nA team contains players who exist independently of that team.",
+        "diagram": [
+          "Group",
+          "Members",
+          "Independent objects"
+        ]
+      },
+      {
+        "title": "Association",
+        "text": "SHORT DEFINITION\nA relationship in which objects know about or interact with each other.\n\nREAL-WORLD EXAMPLE\nA Teacher object refers to Student objects.",
+        "diagram": [
+          "Teacher",
+          "Relationship",
+          "Student"
+        ]
+      },
+      {
+        "title": "Is-a relationship",
+        "text": "SHORT DEFINITION\nA subtype relationship in which the derived type is intended to substitute for the base.\n\nREAL-WORLD EXAMPLE\nA SavingsAccount is an Account.",
+        "diagram": [
+          "Subtype",
+          "Is-a",
+          "Base type"
+        ]
+      },
+      {
+        "title": "Has-a relationship",
+        "text": "SHORT DEFINITION\nAn object relationship representing contained or referenced components.\n\nREAL-WORLD EXAMPLE\nA Car has an Engine.",
+        "diagram": [
+          "Car",
+          "Has-a",
+          "Engine"
+        ]
+      },
+      {
+        "title": "Single inheritance",
+        "text": "SHORT DEFINITION\nA class inheriting from one direct base class.\n\nREAL-WORLD EXAMPLE\nA Java Manager extends Employee.",
+        "diagram": [
+          "Base",
+          "Derived class",
+          "Object"
+        ]
+      },
+      {
+        "title": "Multilevel inheritance",
+        "text": "SHORT DEFINITION\nAn inheritance chain with more than one level.\n\nREAL-WORLD EXAMPLE\nA specialized account extends a savings account that extends Account.",
+        "diagram": [
+          "Account",
+          "Savings",
+          "Specialized savings"
+        ]
+      },
+      {
+        "title": "Hierarchical inheritance",
+        "text": "SHORT DEFINITION\nMultiple derived classes sharing a common base.\n\nREAL-WORLD EXAMPLE\nCircle and Rectangle extend Shape.",
+        "diagram": [
+          "Shape",
+          "Circle",
+          "Rectangle"
+        ]
+      },
+      {
+        "title": "Multiple inheritance",
+        "text": "SHORT DEFINITION\nInheriting from more than one base class where the language supports it.\n\nREAL-WORLD EXAMPLE\nC++ can derive a class from two bases; Java classes cannot.",
+        "diagram": [
+          "Base A",
+          "Derived type",
+          "Base B"
+        ]
+      },
+      {
+        "title": "Diamond problem",
+        "text": "SHORT DEFINITION\nAmbiguity that can arise when inheritance reaches the same ancestor through multiple paths.\n\nREAL-WORLD EXAMPLE\nTwo C++ base branches both inherit from one common ancestor.",
+        "diagram": [
+          "Common ancestor",
+          "Two branches",
+          "Derived class"
+        ]
+      },
+      {
+        "title": "Method resolution order",
+        "text": "SHORT DEFINITION\nThe language-defined order used to find inherited members.\n\nREAL-WORLD EXAMPLE\nPython uses its MRO when several bases define a method.",
+        "diagram": [
+          "Object type",
+          "MRO",
+          "Chosen method"
+        ]
+      },
+      {
+        "title": "Super reference",
+        "text": "SHORT DEFINITION\nA mechanism for accessing base-class behavior under language rules.\n\nREAL-WORLD EXAMPLE\nA Java constructor uses super to initialize its base.",
+        "diagram": [
+          "Subclass",
+          "Super call",
+          "Base behavior"
+        ]
+      },
+      {
+        "title": "This reference",
+        "text": "SHORT DEFINITION\nA language mechanism referring to the current instance.\n\nREAL-WORLD EXAMPLE\nA Java method uses this.name to distinguish a field from a parameter.",
+        "diagram": [
+          "Current method",
+          "This",
+          "Current object"
+        ]
+      },
+      {
+        "title": "Immutability",
+        "text": "SHORT DEFINITION\nA property where an object's observable state cannot change after creation.\n\nREAL-WORLD EXAMPLE\nA Java String value is immutable.",
+        "diagram": [
+          "Creation",
+          "Fixed value",
+          "Read access"
+        ]
+      },
+      {
+        "title": "Object identity",
+        "text": "SHORT DEFINITION\nThe notion of being the same object rather than merely having equal content.\n\nREAL-WORLD EXAMPLE\nTwo students with equal names may still be different objects.",
+        "diagram": [
+          "Object A",
+          "Identity check",
+          "Object B"
+        ]
+      },
+      {
+        "title": "Object equality",
+        "text": "SHORT DEFINITION\nA definition of whether objects are considered equivalent by value or semantics.\n\nREAL-WORLD EXAMPLE\nTwo money objects can be equal when currency and amount match.",
+        "diagram": [
+          "Values",
+          "Equality rule",
+          "Equal or unequal"
+        ]
+      },
+      {
+        "title": "Shallow copy",
+        "text": "SHORT DEFINITION\nA copy that duplicates the outer structure while retaining references to nested objects.\n\nREAL-WORLD EXAMPLE\nTwo copied lists still reference the same nested item.",
+        "diagram": [
+          "Outer copy",
+          "Shared reference",
+          "Nested item"
+        ]
+      },
+      {
+        "title": "Deep copy",
+        "text": "SHORT DEFINITION\nA copy that also duplicates nested mutable structures according to defined rules.\n\nREAL-WORLD EXAMPLE\nAn edited copied document no longer changes the original document's nested content.",
+        "diagram": [
+          "Original graph",
+          "Deep copy",
+          "Independent graph"
+        ]
+      },
+      {
+        "title": "Dependency injection",
+        "text": "SHORT DEFINITION\nSupplying an object's dependencies from outside rather than constructing them internally.\n\nREAL-WORLD EXAMPLE\nA report service receives a fake mail sender during tests.",
+        "diagram": [
+          "Caller",
+          "Inject dependency",
+          "Service"
+        ]
+      },
+      {
+        "title": "Single responsibility",
+        "text": "SHORT DEFINITION\nGiving a module one coherent responsibility and reason to change.\n\nREAL-WORLD EXAMPLE\nA report renderer does not also manage login authentication.",
+        "diagram": [
+          "Module",
+          "One responsibility",
+          "Clear boundary"
+        ]
+      },
+      {
+        "title": "Open-closed principle",
+        "text": "SHORT DEFINITION\nDesigning modules to support extension without repeatedly modifying stable core logic.\n\nREAL-WORLD EXAMPLE\nA new payment implementation plugs into an existing interface.",
+        "diagram": [
+          "Stable contract",
+          "Extension",
+          "New behavior"
+        ]
+      },
+      {
+        "title": "Liskov substitution",
+        "text": "SHORT DEFINITION\nRequiring subtypes to preserve the behavioral expectations of the base type.\n\nREAL-WORLD EXAMPLE\nA read-write collection subtype should not unexpectedly reject supported writes.",
+        "diagram": [
+          "Base promise",
+          "Subtype",
+          "Preserved behavior"
+        ]
+      },
+      {
+        "title": "Interface segregation",
+        "text": "SHORT DEFINITION\nKeeping interfaces focused so clients do not depend on unused capabilities.\n\nREAL-WORLD EXAMPLE\nA read-only client uses a reader interface without delete methods.",
+        "diagram": [
+          "Client needs",
+          "Focused interface",
+          "Implementation"
+        ]
+      },
+      {
+        "title": "Dependency inversion",
+        "text": "SHORT DEFINITION\nDepending on abstractions rather than coupling high-level policy to concrete low-level details.\n\nREAL-WORLD EXAMPLE\nA notification workflow depends on Sender, not one vendor SDK.",
+        "diagram": [
+          "Policy",
+          "Abstraction",
+          "Implementation"
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Operating systems — illustrated essentials",
+    "subtitle": "50 short definitions, real-world examples and visual diagrams. Follow the numbered path from basics to interview concepts.",
+    "domain": "os",
+    "sections": [
+      {
+        "title": "Operating system",
+        "text": "SHORT DEFINITION\nSystem software that manages hardware resources and provides services to programs.\n\nREAL-WORLD EXAMPLE\nWindows or Linux coordinates files, memory and running apps.",
+        "diagram": [
+          "Applications",
+          "Operating system",
+          "Hardware"
+        ]
+      },
+      {
+        "title": "Kernel",
+        "text": "SHORT DEFINITION\nThe privileged core of an operating system managing essential resources.\n\nREAL-WORLD EXAMPLE\nThe kernel schedules processes and handles device access.",
+        "diagram": [
+          "Program request",
+          "Kernel",
+          "Hardware"
+        ]
+      },
+      {
+        "title": "User mode",
+        "text": "SHORT DEFINITION\nA restricted execution mode used for ordinary application code.\n\nREAL-WORLD EXAMPLE\nA text editor cannot directly modify arbitrary kernel memory.",
+        "diagram": [
+          "Application",
+          "Restricted execution",
+          "System call"
+        ]
+      },
+      {
+        "title": "Kernel mode",
+        "text": "SHORT DEFINITION\nA privileged execution mode used for trusted OS operations.\n\nREAL-WORLD EXAMPLE\nA device driver accesses hardware through kernel facilities.",
+        "diagram": [
+          "Privileged code",
+          "Hardware access",
+          "Result"
+        ]
+      },
+      {
+        "title": "System call",
+        "text": "SHORT DEFINITION\nA controlled request from a program to an operating-system service.\n\nREAL-WORLD EXAMPLE\nA program asks the OS to open a file.",
+        "diagram": [
+          "Application",
+          "System call",
+          "Kernel service"
+        ]
+      },
+      {
+        "title": "Program",
+        "text": "SHORT DEFINITION\nStored instructions that can be executed.\n\nREAL-WORLD EXAMPLE\nA browser executable sits on disk before it is launched.",
+        "diagram": [
+          "Stored instructions",
+          "Launch",
+          "Execution"
+        ]
+      },
+      {
+        "title": "Process",
+        "text": "SHORT DEFINITION\nA running program instance with its own execution context and resources.\n\nREAL-WORLD EXAMPLE\nA launched browser uses processes to perform work.",
+        "diagram": [
+          "Program",
+          "Running process",
+          "Resources"
+        ]
+      },
+      {
+        "title": "Thread",
+        "text": "SHORT DEFINITION\nA unit of execution within a process that shares process resources with other threads.\n\nREAL-WORLD EXAMPLE\nA UI thread stays responsive while another thread performs work.",
+        "diagram": [
+          "Process",
+          "Thread A",
+          "Thread B"
+        ]
+      },
+      {
+        "title": "Process state",
+        "text": "SHORT DEFINITION\nA classification such as ready, running or blocked describing execution status.\n\nREAL-WORLD EXAMPLE\nA process waiting for disk input is blocked.",
+        "diagram": [
+          "Ready",
+          "Running",
+          "Blocked"
+        ]
+      },
+      {
+        "title": "Process control block",
+        "text": "SHORT DEFINITION\nAn OS data structure storing information needed to manage a process.\n\nREAL-WORLD EXAMPLE\nThe OS records registers and scheduling state for a process.",
+        "diagram": [
+          "Process ID",
+          "Saved context",
+          "Scheduler"
+        ]
+      },
+      {
+        "title": "Context switch",
+        "text": "SHORT DEFINITION\nSaving one execution context and restoring another.\n\nREAL-WORLD EXAMPLE\nThe CPU switches from a browser thread to an editor thread.",
+        "diagram": [
+          "Save context",
+          "Scheduler",
+          "Restore context"
+        ]
+      },
+      {
+        "title": "Scheduler",
+        "text": "SHORT DEFINITION\nAn OS component choosing which ready work runs next.\n\nREAL-WORLD EXAMPLE\nSeveral ready processes compete for one CPU core.",
+        "diagram": [
+          "Ready queue",
+          "Scheduler",
+          "CPU"
+        ]
+      },
+      {
+        "title": "FCFS scheduling",
+        "text": "SHORT DEFINITION\nScheduling jobs in first-come, first-served order.\n\nREAL-WORLD EXAMPLE\nA short job waits behind an earlier long job.",
+        "diagram": [
+          "Arrival order",
+          "Queue",
+          "Execution"
+        ]
+      },
+      {
+        "title": "Shortest job first",
+        "text": "SHORT DEFINITION\nScheduling by the smallest next CPU burst when that duration is known or estimated.\n\nREAL-WORLD EXAMPLE\nA scheduler prioritizes a short computation over a long one.",
+        "diagram": [
+          "Burst estimates",
+          "Shortest first",
+          "CPU"
+        ]
+      },
+      {
+        "title": "Round robin",
+        "text": "SHORT DEFINITION\nScheduling ready tasks cyclically with a time quantum.\n\nREAL-WORLD EXAMPLE\nInteractive tasks each receive a small turn on the CPU.",
+        "diagram": [
+          "Ready queue",
+          "Time quantum",
+          "Next task"
+        ]
+      },
+      {
+        "title": "Priority scheduling",
+        "text": "SHORT DEFINITION\nChoosing work according to assigned priority.\n\nREAL-WORLD EXAMPLE\nA high-priority system task runs before lower-priority work.",
+        "diagram": [
+          "Tasks",
+          "Priority rule",
+          "Selected task"
+        ]
+      },
+      {
+        "title": "Preemption",
+        "text": "SHORT DEFINITION\nInterrupting a running task so another can run.\n\nREAL-WORLD EXAMPLE\nA timer interrupt ends a task's time slice.",
+        "diagram": [
+          "Running task",
+          "Interrupt",
+          "Another task"
+        ]
+      },
+      {
+        "title": "Waiting time",
+        "text": "SHORT DEFINITION\nTime a process spends ready but waiting for CPU service.\n\nREAL-WORLD EXAMPLE\nA ready job waits five milliseconds before running.",
+        "diagram": [
+          "Ready arrival",
+          "Queue wait",
+          "CPU start"
+        ]
+      },
+      {
+        "title": "Turnaround time",
+        "text": "SHORT DEFINITION\nElapsed time from job arrival to completion.\n\nREAL-WORLD EXAMPLE\nA job arriving at 2 and finishing at 12 has turnaround time 10.",
+        "diagram": [
+          "Arrival",
+          "Processing and waiting",
+          "Completion"
+        ]
+      },
+      {
+        "title": "Response time",
+        "text": "SHORT DEFINITION\nTime from a request or arrival until the first response or first CPU service, depending on the context.\n\nREAL-WORLD EXAMPLE\nAn interactive job waits briefly before its first execution.",
+        "diagram": [
+          "Arrival",
+          "First service",
+          "Response"
+        ]
+      },
+      {
+        "title": "Starvation",
+        "text": "SHORT DEFINITION\nIndefinite postponement of work because other work keeps being favored.\n\nREAL-WORLD EXAMPLE\nLow-priority jobs never run under constant high-priority load.",
+        "diagram": [
+          "Low priority",
+          "Repeated delay",
+          "No service"
+        ]
+      },
+      {
+        "title": "Aging",
+        "text": "SHORT DEFINITION\nGradually increasing waiting work's priority to reduce starvation.\n\nREAL-WORLD EXAMPLE\nAn old queued job eventually gains enough priority to run.",
+        "diagram": [
+          "Long wait",
+          "Priority increase",
+          "Service"
+        ]
+      },
+      {
+        "title": "Concurrency",
+        "text": "SHORT DEFINITION\nMultiple tasks making progress over overlapping periods.\n\nREAL-WORLD EXAMPLE\nOne core interleaves a download task and an editor task.",
+        "diagram": [
+          "Task A",
+          "Interleaving",
+          "Task B"
+        ]
+      },
+      {
+        "title": "Parallelism",
+        "text": "SHORT DEFINITION\nMultiple tasks executing at the same time on separate processing resources.\n\nREAL-WORLD EXAMPLE\nTwo CPU cores process separate images simultaneously.",
+        "diagram": [
+          "Core A",
+          "Simultaneous work",
+          "Core B"
+        ]
+      },
+      {
+        "title": "Interprocess communication",
+        "text": "SHORT DEFINITION\nMechanisms enabling processes to exchange data or signals.\n\nREAL-WORLD EXAMPLE\nA browser process sends work to a helper process.",
+        "diagram": [
+          "Process A",
+          "IPC channel",
+          "Process B"
+        ]
+      },
+      {
+        "title": "Pipe",
+        "text": "SHORT DEFINITION\nA channel commonly carrying a byte stream between processes.\n\nREAL-WORLD EXAMPLE\nA shell connects one command's output to another's input.",
+        "diagram": [
+          "Command A",
+          "Pipe",
+          "Command B"
+        ]
+      },
+      {
+        "title": "Shared memory",
+        "text": "SHORT DEFINITION\nA memory region accessible to more than one process.\n\nREAL-WORLD EXAMPLE\nTwo processes exchange data through a shared buffer.",
+        "diagram": [
+          "Process A",
+          "Shared buffer",
+          "Process B"
+        ]
+      },
+      {
+        "title": "Message passing",
+        "text": "SHORT DEFINITION\nCommunication by sending and receiving discrete messages.\n\nREAL-WORLD EXAMPLE\nA worker receives a task message from a coordinator.",
+        "diagram": [
+          "Sender",
+          "Message queue",
+          "Receiver"
+        ]
+      },
+      {
+        "title": "Race condition",
+        "text": "SHORT DEFINITION\nBehavior depending on the timing of unsafely coordinated operations.\n\nREAL-WORLD EXAMPLE\nTwo threads overwrite each other's counter updates.",
+        "diagram": [
+          "Concurrent reads",
+          "Conflicting writes",
+          "Wrong result"
+        ]
+      },
+      {
+        "title": "Critical section",
+        "text": "SHORT DEFINITION\nCode accessing shared state that requires controlled concurrent access.\n\nREAL-WORLD EXAMPLE\nUpdating a shared account balance needs coordination.",
+        "diagram": [
+          "Enter",
+          "Shared update",
+          "Exit"
+        ]
+      },
+      {
+        "title": "Mutex",
+        "text": "SHORT DEFINITION\nA mutual-exclusion mechanism allowing one owner into a protected section at a time.\n\nREAL-WORLD EXAMPLE\nOne thread updates a shared balance while others wait.",
+        "diagram": [
+          "Acquire",
+          "Protected work",
+          "Release"
+        ]
+      },
+      {
+        "title": "Semaphore",
+        "text": "SHORT DEFINITION\nA synchronization mechanism using a counter to control access or signal events.\n\nREAL-WORLD EXAMPLE\nA semaphore limits access to three available connections.",
+        "diagram": [
+          "Available permits",
+          "Acquire",
+          "Release"
+        ]
+      },
+      {
+        "title": "Deadlock",
+        "text": "SHORT DEFINITION\nA state where participants wait for resources held by each other and cannot progress.\n\nREAL-WORLD EXAMPLE\nTwo tasks each hold one lock and wait for the other.",
+        "diagram": [
+          "Task A waits",
+          "Circular dependency",
+          "Task B waits"
+        ]
+      },
+      {
+        "title": "Deadlock prevention",
+        "text": "SHORT DEFINITION\nRules that make at least one necessary deadlock condition impossible.\n\nREAL-WORLD EXAMPLE\nAll threads acquire locks in one fixed order.",
+        "diagram": [
+          "Lock ordering",
+          "No circular wait",
+          "Progress"
+        ]
+      },
+      {
+        "title": "Memory management",
+        "text": "SHORT DEFINITION\nAllocating, tracking and protecting memory used by programs.\n\nREAL-WORLD EXAMPLE\nThe OS gives separate programs controlled address spaces.",
+        "diagram": [
+          "Memory request",
+          "OS allocation",
+          "Address space"
+        ]
+      },
+      {
+        "title": "Virtual memory",
+        "text": "SHORT DEFINITION\nAn abstraction providing virtual address spaces mapped to physical memory and sometimes backing storage.\n\nREAL-WORLD EXAMPLE\nA process uses virtual addresses rather than raw physical locations.",
+        "diagram": [
+          "Virtual address",
+          "Translation",
+          "Physical memory"
+        ]
+      },
+      {
+        "title": "Paging",
+        "text": "SHORT DEFINITION\nDividing virtual memory into fixed-size pages mapped to physical frames.\n\nREAL-WORLD EXAMPLE\nA process's pages occupy noncontiguous RAM frames.",
+        "diagram": [
+          "Virtual pages",
+          "Page table",
+          "Frames"
+        ]
+      },
+      {
+        "title": "Page table",
+        "text": "SHORT DEFINITION\nA structure mapping virtual pages to physical frames and associated permissions.\n\nREAL-WORLD EXAMPLE\nThe OS looks up the frame for a virtual page.",
+        "diagram": [
+          "Page number",
+          "Table entry",
+          "Frame"
+        ]
+      },
+      {
+        "title": "TLB",
+        "text": "SHORT DEFINITION\nA cache of recent address translations used to speed memory access.\n\nREAL-WORLD EXAMPLE\nA repeated virtual-page lookup finds a cached translation.",
+        "diagram": [
+          "Virtual page",
+          "TLB",
+          "Frame"
+        ]
+      },
+      {
+        "title": "Page fault",
+        "text": "SHORT DEFINITION\nAn exception raised when a page access cannot be completed with the current mapping or permissions.\n\nREAL-WORLD EXAMPLE\nThe OS may load a missing page from backing storage.",
+        "diagram": [
+          "Page access",
+          "Fault handler",
+          "Mapping update"
+        ]
+      },
+      {
+        "title": "Page replacement",
+        "text": "SHORT DEFINITION\nChoosing a page to evict when a new page needs a frame.\n\nREAL-WORLD EXAMPLE\nAn OS evicts a page to make room for another.",
+        "diagram": [
+          "Full frames",
+          "Victim choice",
+          "New page"
+        ]
+      },
+      {
+        "title": "FIFO replacement",
+        "text": "SHORT DEFINITION\nA page-replacement policy that evicts the oldest loaded page.\n\nREAL-WORLD EXAMPLE\nThe first page admitted is the next to be replaced.",
+        "diagram": [
+          "Load order",
+          "Oldest page",
+          "Eviction"
+        ]
+      },
+      {
+        "title": "LRU replacement",
+        "text": "SHORT DEFINITION\nA policy that evicts the page least recently used, or an approximation of that rule.\n\nREAL-WORLD EXAMPLE\nA long-unused page is chosen over a recently accessed page.",
+        "diagram": [
+          "Usage history",
+          "Least recent",
+          "Eviction"
+        ]
+      },
+      {
+        "title": "Thrashing",
+        "text": "SHORT DEFINITION\nExcessive paging that leaves little time for useful computation.\n\nREAL-WORLD EXAMPLE\nToo many active memory demands cause constant page swapping.",
+        "diagram": [
+          "Memory pressure",
+          "Frequent faults",
+          "Low progress"
+        ]
+      },
+      {
+        "title": "Fragmentation",
+        "text": "SHORT DEFINITION\nMemory wasted due to allocation granularity or unusable gaps.\n\nREAL-WORLD EXAMPLE\nA fixed-size allocation leaves unused space inside its block.",
+        "diagram": [
+          "Allocation",
+          "Unused space",
+          "Waste"
+        ]
+      },
+      {
+        "title": "File system",
+        "text": "SHORT DEFINITION\nA method and data structures for organizing persistent files and directories.\n\nREAL-WORLD EXAMPLE\nA student stores resumes in named folders.",
+        "diagram": [
+          "Directory",
+          "File metadata",
+          "Data blocks"
+        ]
+      },
+      {
+        "title": "File permissions",
+        "text": "SHORT DEFINITION\nRules controlling operations such as reading, writing and executing files.\n\nREAL-WORLD EXAMPLE\nA student can read a guide but cannot edit a protected system file.",
+        "diagram": [
+          "User",
+          "Permission check",
+          "File operation"
+        ]
+      },
+      {
+        "title": "Device driver",
+        "text": "SHORT DEFINITION\nSoftware translating OS requests into operations for a device.\n\nREAL-WORLD EXAMPLE\nA printer driver sends commands understood by a printer.",
+        "diagram": [
+          "OS request",
+          "Driver",
+          "Device"
+        ]
+      },
+      {
+        "title": "Interrupt",
+        "text": "SHORT DEFINITION\nA signal causing the processor to handle an event using a defined handler.\n\nREAL-WORLD EXAMPLE\nA network device notifies the CPU that data arrived.",
+        "diagram": [
+          "Device event",
+          "Interrupt handler",
+          "Processing"
+        ]
+      },
+      {
+        "title": "Booting",
+        "text": "SHORT DEFINITION\nThe startup process that loads and initializes the operating system.\n\nREAL-WORLD EXAMPLE\nA powered-on laptop loads its bootloader and kernel.",
+        "diagram": [
+          "Firmware",
+          "Bootloader",
+          "Kernel"
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Computer networks — illustrated essentials",
+    "subtitle": "50 short definitions, real-world examples and visual diagrams. Follow the numbered path from basics to interview concepts.",
+    "domain": "cn",
+    "sections": [
+      {
+        "title": "Computer network",
+        "text": "SHORT DEFINITION\nConnected devices that exchange data using agreed rules.\n\nREAL-WORLD EXAMPLE\nA college connects lab computers to share files.",
+        "diagram": [
+          "Lab PC",
+          "Campus network",
+          "File server"
+        ]
+      },
+      {
+        "title": "LAN",
+        "text": "SHORT DEFINITION\nA network covering a limited area such as a building or campus.\n\nREAL-WORLD EXAMPLE\nComputers in one lab share a printer over the LAN.",
+        "diagram": [
+          "Lab PC",
+          "LAN switch",
+          "Printer"
+        ]
+      },
+      {
+        "title": "WAN",
+        "text": "SHORT DEFINITION\nA network linking locations across a large geographic area.\n\nREAL-WORLD EXAMPLE\nA bank connects branches in different cities.",
+        "diagram": [
+          "Salem branch",
+          "WAN",
+          "Chennai branch"
+        ]
+      },
+      {
+        "title": "PAN",
+        "text": "SHORT DEFINITION\nA short-range network centered on a person's devices.\n\nREAL-WORLD EXAMPLE\nBluetooth links your phone and earbuds.",
+        "diagram": [
+          "Phone",
+          "Bluetooth",
+          "Earbuds"
+        ]
+      },
+      {
+        "title": "MAN",
+        "text": "SHORT DEFINITION\nA network spanning a metropolitan area.\n\nREAL-WORLD EXAMPLE\nA city connects municipal offices with fibre.",
+        "diagram": [
+          "City office",
+          "Metro network",
+          "City office"
+        ]
+      },
+      {
+        "title": "Network topology",
+        "text": "SHORT DEFINITION\nThe physical or logical arrangement of network connections.\n\nREAL-WORLD EXAMPLE\nA lab uses a star layout with one central switch.",
+        "diagram": [
+          "Computer",
+          "Central switch",
+          "Computer"
+        ]
+      },
+      {
+        "title": "OSI model",
+        "text": "SHORT DEFINITION\nA seven-layer model for describing network communication responsibilities.\n\nREAL-WORLD EXAMPLE\nAn engineer separates an application problem from a cable problem.",
+        "diagram": [
+          "Application",
+          "Transport",
+          "Physical"
+        ]
+      },
+      {
+        "title": "TCP/IP model",
+        "text": "SHORT DEFINITION\nA practical layered model used to describe Internet protocols.\n\nREAL-WORLD EXAMPLE\nA browser uses HTTP over TCP over IP.",
+        "diagram": [
+          "HTTP",
+          "TCP",
+          "IP"
+        ]
+      },
+      {
+        "title": "MAC address",
+        "text": "SHORT DEFINITION\nA link-layer address used to identify an interface within local network delivery.\n\nREAL-WORLD EXAMPLE\nA switch forwards a frame toward a printer's interface.",
+        "diagram": [
+          "Frame",
+          "MAC lookup",
+          "Printer"
+        ]
+      },
+      {
+        "title": "IP address",
+        "text": "SHORT DEFINITION\nA logical address used to identify an interface for IP routing.\n\nREAL-WORLD EXAMPLE\nYour laptop receives an IP address on campus Wi-Fi.",
+        "diagram": [
+          "Laptop",
+          "IP network",
+          "Server"
+        ]
+      },
+      {
+        "title": "IPv4",
+        "text": "SHORT DEFINITION\nAn IP version using 32-bit addresses.\n\nREAL-WORLD EXAMPLE\nA private lab address might be 192.168.1.20.",
+        "diagram": [
+          "32-bit address",
+          "Router",
+          "Destination"
+        ]
+      },
+      {
+        "title": "IPv6",
+        "text": "SHORT DEFINITION\nAn IP version using 128-bit addresses.\n\nREAL-WORLD EXAMPLE\nAn Internet provider assigns IPv6 addresses to subscribers.",
+        "diagram": [
+          "128-bit address",
+          "Router",
+          "Destination"
+        ]
+      },
+      {
+        "title": "Subnet mask",
+        "text": "SHORT DEFINITION\nA value that separates the network portion from the host portion of an IPv4 address.\n\nREAL-WORLD EXAMPLE\nA /24 network leaves eight address bits for hosts.",
+        "diagram": [
+          "IPv4 address",
+          "Mask",
+          "Network prefix"
+        ]
+      },
+      {
+        "title": "Subnetting",
+        "text": "SHORT DEFINITION\nDividing an address space into smaller logical networks.\n\nREAL-WORLD EXAMPLE\nA college separates library and laboratory networks.",
+        "diagram": [
+          "Campus prefix",
+          "Subnets",
+          "Departments"
+        ]
+      },
+      {
+        "title": "Router",
+        "text": "SHORT DEFINITION\nA device that forwards IP packets between networks.\n\nREAL-WORLD EXAMPLE\nYour home router forwards traffic toward your Internet provider.",
+        "diagram": [
+          "Home network",
+          "Router",
+          "Provider"
+        ]
+      },
+      {
+        "title": "Switch",
+        "text": "SHORT DEFINITION\nA device that commonly forwards Ethernet frames using MAC addresses.\n\nREAL-WORLD EXAMPLE\nA switch connects twenty computers in a lab.",
+        "diagram": [
+          "Source MAC",
+          "Switch table",
+          "Destination port"
+        ]
+      },
+      {
+        "title": "Hub",
+        "text": "SHORT DEFINITION\nA basic device that repeats incoming signals to other ports.\n\nREAL-WORLD EXAMPLE\nAn old Ethernet hub shares traffic across attached devices.",
+        "diagram": [
+          "Signal",
+          "Hub",
+          "All other ports"
+        ]
+      },
+      {
+        "title": "Gateway",
+        "text": "SHORT DEFINITION\nA network entry point or system used to reach another network or translate communication.\n\nREAL-WORLD EXAMPLE\nA laptop sends off-subnet traffic to its default gateway.",
+        "diagram": [
+          "Laptop",
+          "Default gateway",
+          "Other network"
+        ]
+      },
+      {
+        "title": "Access point",
+        "text": "SHORT DEFINITION\nA device that connects wireless clients to a local network.\n\nREAL-WORLD EXAMPLE\nStudents join the library Wi-Fi through an access point.",
+        "diagram": [
+          "Phone",
+          "Wi-Fi access point",
+          "LAN"
+        ]
+      },
+      {
+        "title": "Ethernet",
+        "text": "SHORT DEFINITION\nA family of technologies commonly used for wired local networks.\n\nREAL-WORLD EXAMPLE\nA desktop connects to a switch with an Ethernet cable.",
+        "diagram": [
+          "Desktop",
+          "Ethernet cable",
+          "Switch"
+        ]
+      },
+      {
+        "title": "Wi-Fi",
+        "text": "SHORT DEFINITION\nWireless local networking based on IEEE 802.11 technologies.\n\nREAL-WORLD EXAMPLE\nA student connects a tablet without an Ethernet cable.",
+        "diagram": [
+          "Tablet",
+          "Radio link",
+          "Access point"
+        ]
+      },
+      {
+        "title": "Bandwidth",
+        "text": "SHORT DEFINITION\nThe data-carrying capacity of a link, commonly measured in bits per second.\n\nREAL-WORLD EXAMPLE\nA 100 Mbps link has a lower nominal capacity than a 1 Gbps link.",
+        "diagram": [
+          "Data source",
+          "Link capacity",
+          "Receiver"
+        ]
+      },
+      {
+        "title": "Throughput",
+        "text": "SHORT DEFINITION\nThe rate of data actually delivered during a period.\n\nREAL-WORLD EXAMPLE\nA busy Wi-Fi connection delivers less than its advertised maximum.",
+        "diagram": [
+          "Sent data",
+          "Real conditions",
+          "Delivered data"
+        ]
+      },
+      {
+        "title": "Latency",
+        "text": "SHORT DEFINITION\nThe time taken for data to travel through a communication path.\n\nREAL-WORLD EXAMPLE\nA distant game server makes actions feel delayed.",
+        "diagram": [
+          "Send",
+          "Travel time",
+          "Receive"
+        ]
+      },
+      {
+        "title": "Packet switching",
+        "text": "SHORT DEFINITION\nDividing data into packets that share network links.\n\nREAL-WORLD EXAMPLE\nA video call and a download use the same Internet connection.",
+        "diagram": [
+          "Data",
+          "Packets",
+          "Shared links"
+        ]
+      },
+      {
+        "title": "TCP",
+        "text": "SHORT DEFINITION\nA transport protocol providing a reliable, ordered byte stream.\n\nREAL-WORLD EXAMPLE\nA file download needs all bytes in the correct order.",
+        "diagram": [
+          "Sender",
+          "Reliable stream",
+          "Receiver"
+        ]
+      },
+      {
+        "title": "UDP",
+        "text": "SHORT DEFINITION\nA transport protocol sending datagrams without built-in delivery or ordering guarantees.\n\nREAL-WORLD EXAMPLE\nA live game may prefer timely updates over retransmitting old ones.",
+        "diagram": [
+          "Sender",
+          "Datagram",
+          "Receiver"
+        ]
+      },
+      {
+        "title": "Port number",
+        "text": "SHORT DEFINITION\nA number used by transport protocols to identify application endpoints.\n\nREAL-WORLD EXAMPLE\nA web server commonly accepts HTTPS connections on port 443.",
+        "diagram": [
+          "IP address",
+          "Port 443",
+          "Web service"
+        ]
+      },
+      {
+        "title": "TCP handshake",
+        "text": "SHORT DEFINITION\nThe connection setup exchange using SYN, SYN-ACK and ACK.\n\nREAL-WORLD EXAMPLE\nA browser establishes TCP before exchanging HTTP data.",
+        "diagram": [
+          "SYN",
+          "SYN-ACK",
+          "ACK"
+        ]
+      },
+      {
+        "title": "Flow control",
+        "text": "SHORT DEFINITION\nA mechanism preventing a sender from overwhelming a receiver.\n\nREAL-WORLD EXAMPLE\nA receiver advertises how much buffer space it can accept.",
+        "diagram": [
+          "Sender",
+          "Receive window",
+          "Receiver"
+        ]
+      },
+      {
+        "title": "Congestion control",
+        "text": "SHORT DEFINITION\nAdjusting transmission to reduce overload in a network.\n\nREAL-WORLD EXAMPLE\nTCP reduces sending pressure when it detects congestion.",
+        "diagram": [
+          "Sender rate",
+          "Network load",
+          "Rate adjustment"
+        ]
+      },
+      {
+        "title": "DNS",
+        "text": "SHORT DEFINITION\nA distributed naming system that maps names to records such as IP addresses.\n\nREAL-WORLD EXAMPLE\nA browser looks up the address for a college website.",
+        "diagram": [
+          "Domain name",
+          "DNS lookup",
+          "IP address"
+        ]
+      },
+      {
+        "title": "DHCP",
+        "text": "SHORT DEFINITION\nA protocol that automatically supplies network configuration to clients.\n\nREAL-WORLD EXAMPLE\nA new laptop receives an IP address and gateway on joining Wi-Fi.",
+        "diagram": [
+          "Client",
+          "DHCP server",
+          "Configuration"
+        ]
+      },
+      {
+        "title": "ARP",
+        "text": "SHORT DEFINITION\nA protocol used in IPv4 networks to find a local link-layer address for an IP address.\n\nREAL-WORLD EXAMPLE\nA laptop discovers its gateway's MAC address.",
+        "diagram": [
+          "IPv4 address",
+          "ARP request",
+          "MAC address"
+        ]
+      },
+      {
+        "title": "HTTP",
+        "text": "SHORT DEFINITION\nAn application protocol for exchanging web requests and responses.\n\nREAL-WORLD EXAMPLE\nA browser requests a placement notice from a web server.",
+        "diagram": [
+          "Request",
+          "Web server",
+          "Response"
+        ]
+      },
+      {
+        "title": "HTTPS",
+        "text": "SHORT DEFINITION\nHTTP protected with TLS to secure data in transit.\n\nREAL-WORLD EXAMPLE\nA login form sends credentials over an encrypted connection.",
+        "diagram": [
+          "HTTP data",
+          "TLS",
+          "Secure transport"
+        ]
+      },
+      {
+        "title": "TLS",
+        "text": "SHORT DEFINITION\nA protocol providing encryption, integrity and peer authentication for network communication.\n\nREAL-WORLD EXAMPLE\nA browser validates a server certificate before sending private data.",
+        "diagram": [
+          "Handshake",
+          "Encryption",
+          "Protected data"
+        ]
+      },
+      {
+        "title": "URL",
+        "text": "SHORT DEFINITION\nAn address specifying a resource and how to access it.\n\nREAL-WORLD EXAMPLE\nhttps://college.example/notices identifies a notices page.",
+        "diagram": [
+          "Scheme",
+          "Host",
+          "Resource path"
+        ]
+      },
+      {
+        "title": "HTTP status codes",
+        "text": "SHORT DEFINITION\nNumbers indicating the outcome of HTTP requests.\n\nREAL-WORLD EXAMPLE\n404 reports a missing resource; 200 usually indicates success.",
+        "diagram": [
+          "Request",
+          "Status code",
+          "Client action"
+        ]
+      },
+      {
+        "title": "FTP",
+        "text": "SHORT DEFINITION\nAn application protocol designed for file transfer; basic FTP is not encrypted.\n\nREAL-WORLD EXAMPLE\nA legacy server exchanges files using FTP.",
+        "diagram": [
+          "File client",
+          "FTP session",
+          "File server"
+        ]
+      },
+      {
+        "title": "SMTP",
+        "text": "SHORT DEFINITION\nA protocol for sending and relaying email.\n\nREAL-WORLD EXAMPLE\nA mail application submits an outgoing message to a mail server.",
+        "diagram": [
+          "Sender",
+          "SMTP server",
+          "Recipient server"
+        ]
+      },
+      {
+        "title": "IMAP",
+        "text": "SHORT DEFINITION\nA protocol for accessing and synchronizing mail stored on a server.\n\nREAL-WORLD EXAMPLE\nReading mail on a phone updates its read state on another device.",
+        "diagram": [
+          "Phone",
+          "Mail server",
+          "Laptop"
+        ]
+      },
+      {
+        "title": "NAT",
+        "text": "SHORT DEFINITION\nTranslation between address spaces, often allowing private hosts to share public addressing.\n\nREAL-WORLD EXAMPLE\nSeveral home devices access the Internet through one router.",
+        "diagram": [
+          "Private addresses",
+          "NAT",
+          "Public address"
+        ]
+      },
+      {
+        "title": "Firewall",
+        "text": "SHORT DEFINITION\nA system that allows or blocks traffic according to rules.\n\nREAL-WORLD EXAMPLE\nA college blocks unwanted incoming connections to its servers.",
+        "diagram": [
+          "Incoming traffic",
+          "Rules",
+          "Allow or deny"
+        ]
+      },
+      {
+        "title": "VPN",
+        "text": "SHORT DEFINITION\nA protected tunnel connecting a device or network across another network.\n\nREAL-WORLD EXAMPLE\nA staff member securely accesses a campus network from home.",
+        "diagram": [
+          "Remote laptop",
+          "Tunnel",
+          "Campus network"
+        ]
+      },
+      {
+        "title": "Proxy",
+        "text": "SHORT DEFINITION\nAn intermediary that forwards requests on behalf of a client.\n\nREAL-WORLD EXAMPLE\nA campus proxy applies access policies to web requests.",
+        "diagram": [
+          "Client",
+          "Proxy",
+          "Website"
+        ]
+      },
+      {
+        "title": "Load balancer",
+        "text": "SHORT DEFINITION\nA system distributing requests across multiple servers.\n\nREAL-WORLD EXAMPLE\nA placement portal shares traffic between two application servers.",
+        "diagram": [
+          "Requests",
+          "Load balancer",
+          "Server pool"
+        ]
+      },
+      {
+        "title": "CDN",
+        "text": "SHORT DEFINITION\nA distributed network that serves cached content near users.\n\nREAL-WORLD EXAMPLE\nStudents download a handbook from a nearby cache.",
+        "diagram": [
+          "Student",
+          "Edge cache",
+          "Origin server"
+        ]
+      },
+      {
+        "title": "ICMP",
+        "text": "SHORT DEFINITION\nA protocol used for IP control and diagnostic messages.\n\nREAL-WORLD EXAMPLE\nThe ping utility commonly uses ICMP echo messages.",
+        "diagram": [
+          "Echo request",
+          "Destination",
+          "Echo reply"
+        ]
+      },
+      {
+        "title": "Network troubleshooting",
+        "text": "SHORT DEFINITION\nA systematic process of checking connection, addressing, name resolution and application behavior.\n\nREAL-WORLD EXAMPLE\nCheck Wi-Fi, then IP configuration, then DNS when a site will not open.",
+        "diagram": [
+          "Connection",
+          "Address and DNS",
+          "Application"
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Cloud computing — illustrated essentials",
+    "subtitle": "50 short definitions, real-world examples and visual diagrams. Follow the numbered path from basics to interview concepts.",
+    "domain": "cc",
+    "sections": [
+      {
+        "title": "Cloud computing",
+        "text": "SHORT DEFINITION\nOn-demand access to shared computing resources delivered as a service.\n\nREAL-WORLD EXAMPLE\nA college rents computing capacity instead of buying every server.",
+        "diagram": [
+          "Request",
+          "Cloud resources",
+          "Application"
+        ]
+      },
+      {
+        "title": "On-demand provisioning",
+        "text": "SHORT DEFINITION\nCreating resources when they are needed through self-service tools.\n\nREAL-WORLD EXAMPLE\nA developer starts a virtual machine for a short test.",
+        "diagram": [
+          "Request",
+          "Provision",
+          "Use"
+        ]
+      },
+      {
+        "title": "Resource pooling",
+        "text": "SHORT DEFINITION\nSharing provider resources among customers with logical isolation.\n\nREAL-WORLD EXAMPLE\nMultiple customers use a provider's server fleet.",
+        "diagram": [
+          "Customers",
+          "Shared pool",
+          "Isolated workloads"
+        ]
+      },
+      {
+        "title": "Measured service",
+        "text": "SHORT DEFINITION\nMonitoring and accounting for resource usage.\n\nREAL-WORLD EXAMPLE\nA team pays according to the storage or compute it consumes.",
+        "diagram": [
+          "Usage",
+          "Measurement",
+          "Bill"
+        ]
+      },
+      {
+        "title": "IaaS",
+        "text": "SHORT DEFINITION\nA service model providing infrastructure while the customer manages operating systems and applications.\n\nREAL-WORLD EXAMPLE\nA team installs Linux and Express on a rented virtual machine.",
+        "diagram": [
+          "Provider hardware",
+          "Customer OS",
+          "Customer app"
+        ]
+      },
+      {
+        "title": "PaaS",
+        "text": "SHORT DEFINITION\nA service model managing infrastructure and runtime while developers deploy application code.\n\nREAL-WORLD EXAMPLE\nA student deploys code without maintaining the host OS.",
+        "diagram": [
+          "Managed platform",
+          "Application code",
+          "Web service"
+        ]
+      },
+      {
+        "title": "SaaS",
+        "text": "SHORT DEFINITION\nA complete application delivered to users as a service.\n\nREAL-WORLD EXAMPLE\nA college subscribes to an online email application.",
+        "diagram": [
+          "Provider app",
+          "Internet",
+          "User"
+        ]
+      },
+      {
+        "title": "Public cloud",
+        "text": "SHORT DEFINITION\nCloud infrastructure offered to multiple customers by a provider.\n\nREAL-WORLD EXAMPLE\nA startup rents resources from a public cloud provider.",
+        "diagram": [
+          "Provider",
+          "Customer accounts",
+          "Workloads"
+        ]
+      },
+      {
+        "title": "Private cloud",
+        "text": "SHORT DEFINITION\nCloud infrastructure operated for a single organization.\n\nREAL-WORLD EXAMPLE\nA company runs an internal cloud for its own teams.",
+        "diagram": [
+          "Organization",
+          "Private resources",
+          "Teams"
+        ]
+      },
+      {
+        "title": "Hybrid cloud",
+        "text": "SHORT DEFINITION\nAn architecture connecting private infrastructure and public cloud resources.\n\nREAL-WORLD EXAMPLE\nA college keeps sensitive records on premises and hosts public pages in the cloud.",
+        "diagram": [
+          "Private systems",
+          "Connection",
+          "Public cloud"
+        ]
+      },
+      {
+        "title": "Multi-cloud",
+        "text": "SHORT DEFINITION\nUsing services from more than one cloud provider.\n\nREAL-WORLD EXAMPLE\nA company hosts an app with one provider and backups with another.",
+        "diagram": [
+          "Workload",
+          "Provider A",
+          "Provider B"
+        ]
+      },
+      {
+        "title": "Virtualization",
+        "text": "SHORT DEFINITION\nCreating virtual versions of computing resources on physical hardware.\n\nREAL-WORLD EXAMPLE\nOne physical server hosts several isolated virtual machines.",
+        "diagram": [
+          "Physical host",
+          "Hypervisor",
+          "Virtual machines"
+        ]
+      },
+      {
+        "title": "Hypervisor",
+        "text": "SHORT DEFINITION\nSoftware that creates and manages virtual machines.\n\nREAL-WORLD EXAMPLE\nA hypervisor assigns memory and CPU time to guest systems.",
+        "diagram": [
+          "Hardware",
+          "Hypervisor",
+          "Guest OS"
+        ]
+      },
+      {
+        "title": "Virtual machine",
+        "text": "SHORT DEFINITION\nA software-defined computer with its own guest operating system.\n\nREAL-WORLD EXAMPLE\nSeparate virtual machines run Linux and Windows on one host.",
+        "diagram": [
+          "Virtual hardware",
+          "Guest OS",
+          "Application"
+        ]
+      },
+      {
+        "title": "Container",
+        "text": "SHORT DEFINITION\nAn isolated process environment that typically shares the host kernel.\n\nREAL-WORLD EXAMPLE\nAn Express application runs with its dependencies in a container.",
+        "diagram": [
+          "Host kernel",
+          "Container",
+          "App process"
+        ]
+      },
+      {
+        "title": "Container image",
+        "text": "SHORT DEFINITION\nA packaged template used to create containers.\n\nREAL-WORLD EXAMPLE\nA team builds an image containing its application and runtime.",
+        "diagram": [
+          "Source",
+          "Image",
+          "Container"
+        ]
+      },
+      {
+        "title": "Container registry",
+        "text": "SHORT DEFINITION\nA service that stores and distributes container images.\n\nREAL-WORLD EXAMPLE\nA deployment pulls a versioned application image from a registry.",
+        "diagram": [
+          "Build",
+          "Registry",
+          "Deployment"
+        ]
+      },
+      {
+        "title": "Orchestration",
+        "text": "SHORT DEFINITION\nAutomating deployment and management of distributed workloads.\n\nREAL-WORLD EXAMPLE\nAn orchestration system restarts a failed application container.",
+        "diagram": [
+          "Desired state",
+          "Controller",
+          "Workloads"
+        ]
+      },
+      {
+        "title": "Kubernetes",
+        "text": "SHORT DEFINITION\nAn orchestration platform for managing containerized workloads.\n\nREAL-WORLD EXAMPLE\nA team runs replicas of an API and replaces failed pods.",
+        "diagram": [
+          "Cluster",
+          "Pods",
+          "Service"
+        ]
+      },
+      {
+        "title": "Serverless computing",
+        "text": "SHORT DEFINITION\nRunning code with provider-managed infrastructure and automatic resource allocation.\n\nREAL-WORLD EXAMPLE\nA function creates a thumbnail when a file is uploaded.",
+        "diagram": [
+          "Event",
+          "Managed function",
+          "Result"
+        ]
+      },
+      {
+        "title": "Function as a service",
+        "text": "SHORT DEFINITION\nAn execution model that invokes small functions in response to events or requests.\n\nREAL-WORLD EXAMPLE\nAn upload event triggers a resume-processing function.",
+        "diagram": [
+          "Upload event",
+          "Function",
+          "Parsed result"
+        ]
+      },
+      {
+        "title": "Region",
+        "text": "SHORT DEFINITION\nA geographic area containing a cloud provider's infrastructure locations.\n\nREAL-WORLD EXAMPLE\nA team chooses a region near its users.",
+        "diagram": [
+          "Users",
+          "Chosen region",
+          "Resources"
+        ]
+      },
+      {
+        "title": "Availability zone",
+        "text": "SHORT DEFINITION\nAn isolated infrastructure location within a region, designed to reduce shared failure risk.\n\nREAL-WORLD EXAMPLE\nAn app deploys across two zones for resilience.",
+        "diagram": [
+          "Region",
+          "Zone A",
+          "Zone B"
+        ]
+      },
+      {
+        "title": "Horizontal scaling",
+        "text": "SHORT DEFINITION\nIncreasing capacity by adding more instances.\n\nREAL-WORLD EXAMPLE\nA portal adds application servers during placement registrations.",
+        "diagram": [
+          "One instance",
+          "Add replicas",
+          "More capacity"
+        ]
+      },
+      {
+        "title": "Vertical scaling",
+        "text": "SHORT DEFINITION\nIncreasing the resources of an existing instance.\n\nREAL-WORLD EXAMPLE\nA database VM receives more RAM.",
+        "diagram": [
+          "Existing VM",
+          "More resources",
+          "Larger VM"
+        ]
+      },
+      {
+        "title": "Autoscaling",
+        "text": "SHORT DEFINITION\nAdjusting resource count or capacity in response to demand or schedules.\n\nREAL-WORLD EXAMPLE\nA service adds replicas when request volume rises.",
+        "diagram": [
+          "Metric",
+          "Scaling rule",
+          "Capacity"
+        ]
+      },
+      {
+        "title": "Elasticity",
+        "text": "SHORT DEFINITION\nThe ability to expand and contract resources as demand changes.\n\nREAL-WORLD EXAMPLE\nExtra exam servers are removed when the event ends.",
+        "diagram": [
+          "Demand rises",
+          "Expand",
+          "Contract"
+        ]
+      },
+      {
+        "title": "Load balancing",
+        "text": "SHORT DEFINITION\nDistributing incoming traffic across available service instances.\n\nREAL-WORLD EXAMPLE\nA portal shares requests among three API instances.",
+        "diagram": [
+          "Users",
+          "Balancer",
+          "API replicas"
+        ]
+      },
+      {
+        "title": "Object storage",
+        "text": "SHORT DEFINITION\nStorage that manages data as objects with identifiers and metadata.\n\nREAL-WORLD EXAMPLE\nResume PDFs are stored in a private object bucket.",
+        "diagram": [
+          "PDF",
+          "Object key",
+          "Bucket"
+        ]
+      },
+      {
+        "title": "Block storage",
+        "text": "SHORT DEFINITION\nStorage presented as addressable blocks, commonly used as disks.\n\nREAL-WORLD EXAMPLE\nA virtual machine uses a block volume for its database files.",
+        "diagram": [
+          "VM",
+          "Block volume",
+          "Data blocks"
+        ]
+      },
+      {
+        "title": "File storage",
+        "text": "SHORT DEFINITION\nStorage exposing a shared file and directory structure.\n\nREAL-WORLD EXAMPLE\nSeveral workers access a shared file system.",
+        "diagram": [
+          "Workers",
+          "File share",
+          "Directories"
+        ]
+      },
+      {
+        "title": "Managed database",
+        "text": "SHORT DEFINITION\nA database service where the provider handles defined operational tasks.\n\nREAL-WORLD EXAMPLE\nA team uses automated database backups and patching from its provider.",
+        "diagram": [
+          "Application",
+          "Managed database",
+          "Data"
+        ]
+      },
+      {
+        "title": "Replication",
+        "text": "SHORT DEFINITION\nMaintaining copies of data across systems.\n\nREAL-WORLD EXAMPLE\nA database replica can improve availability if the primary fails.",
+        "diagram": [
+          "Primary",
+          "Replication",
+          "Replica"
+        ]
+      },
+      {
+        "title": "Backup",
+        "text": "SHORT DEFINITION\nA recoverable copy of data retained separately from live working data.\n\nREAL-WORLD EXAMPLE\nA college restores yesterday's backup after accidental deletion.",
+        "diagram": [
+          "Live data",
+          "Backup copy",
+          "Restore"
+        ]
+      },
+      {
+        "title": "Disaster recovery",
+        "text": "SHORT DEFINITION\nPlans and processes for restoring services after a major disruption.\n\nREAL-WORLD EXAMPLE\nA team restores the portal in another region after an outage.",
+        "diagram": [
+          "Disruption",
+          "Recovery plan",
+          "Restored service"
+        ]
+      },
+      {
+        "title": "RPO",
+        "text": "SHORT DEFINITION\nRecovery point objective: the maximum acceptable data loss measured in time.\n\nREAL-WORLD EXAMPLE\nAn RPO of one hour means losing more than one hour of changes is unacceptable.",
+        "diagram": [
+          "Last recoverable point",
+          "Data gap",
+          "Incident"
+        ]
+      },
+      {
+        "title": "RTO",
+        "text": "SHORT DEFINITION\nRecovery time objective: the target maximum time to restore service.\n\nREAL-WORLD EXAMPLE\nA portal aims to recover within two hours.",
+        "diagram": [
+          "Incident",
+          "Recovery work",
+          "Service restored"
+        ]
+      },
+      {
+        "title": "High availability",
+        "text": "SHORT DEFINITION\nDesigning a service to remain accessible despite component failures.\n\nREAL-WORLD EXAMPLE\nMultiple application instances avoid a single server outage stopping the portal.",
+        "diagram": [
+          "Redundant instances",
+          "Failover",
+          "Available service"
+        ]
+      },
+      {
+        "title": "Fault tolerance",
+        "text": "SHORT DEFINITION\nContinuing correct operation despite specified component failures.\n\nREAL-WORLD EXAMPLE\nA redundant system continues serving after one component fails.",
+        "diagram": [
+          "Component failure",
+          "Redundancy",
+          "Continued service"
+        ]
+      },
+      {
+        "title": "IAM",
+        "text": "SHORT DEFINITION\nIdentity and access management controls who can access resources and what they may do.\n\nREAL-WORLD EXAMPLE\nA staff account can view reports but cannot delete the database.",
+        "diagram": [
+          "Identity",
+          "Permissions",
+          "Resource"
+        ]
+      },
+      {
+        "title": "Least privilege",
+        "text": "SHORT DEFINITION\nGranting only the permissions needed for a task.\n\nREAL-WORLD EXAMPLE\nA reporting service receives read-only database access.",
+        "diagram": [
+          "Task",
+          "Minimum permission",
+          "Resource"
+        ]
+      },
+      {
+        "title": "MFA",
+        "text": "SHORT DEFINITION\nAuthentication requiring factors from more than one category.\n\nREAL-WORLD EXAMPLE\nA coordinator uses a password and a security key.",
+        "diagram": [
+          "Password",
+          "Second factor",
+          "Login"
+        ]
+      },
+      {
+        "title": "Encryption at rest",
+        "text": "SHORT DEFINITION\nProtecting stored data by encoding it with cryptographic keys.\n\nREAL-WORLD EXAMPLE\nA storage service encrypts saved resume documents.",
+        "diagram": [
+          "Document",
+          "Encryption",
+          "Stored ciphertext"
+        ]
+      },
+      {
+        "title": "Encryption in transit",
+        "text": "SHORT DEFINITION\nProtecting data while it travels between systems.\n\nREAL-WORLD EXAMPLE\nTLS protects a student's upload on its way to the API.",
+        "diagram": [
+          "Browser",
+          "Encrypted connection",
+          "API"
+        ]
+      },
+      {
+        "title": "Secret management",
+        "text": "SHORT DEFINITION\nSecure storage, access and rotation of credentials and sensitive configuration.\n\nREAL-WORLD EXAMPLE\nAn AI API key stays in a server-side secret store.",
+        "diagram": [
+          "Service identity",
+          "Secret store",
+          "Credential"
+        ]
+      },
+      {
+        "title": "Monitoring",
+        "text": "SHORT DEFINITION\nCollecting measurements and signals to understand system behavior.\n\nREAL-WORLD EXAMPLE\nAn alert fires when API error rates exceed a threshold.",
+        "diagram": [
+          "Metrics",
+          "Rule",
+          "Alert"
+        ]
+      },
+      {
+        "title": "Logging",
+        "text": "SHORT DEFINITION\nRecording discrete events from applications or infrastructure.\n\nREAL-WORLD EXAMPLE\nAn API log records a failed request without exposing passwords.",
+        "diagram": [
+          "Application event",
+          "Log entry",
+          "Investigation"
+        ]
+      },
+      {
+        "title": "Infrastructure as code",
+        "text": "SHORT DEFINITION\nManaging infrastructure with versioned machine-readable configuration.\n\nREAL-WORLD EXAMPLE\nA team reviews a configuration change before creating servers.",
+        "diagram": [
+          "Configuration",
+          "Review",
+          "Provision"
+        ]
+      },
+      {
+        "title": "Shared responsibility",
+        "text": "SHORT DEFINITION\nThe division of security and operational duties between provider and customer.\n\nREAL-WORLD EXAMPLE\nA managed database provider patches infrastructure while the customer controls access.",
+        "diagram": [
+          "Provider duties",
+          "Shared boundary",
+          "Customer duties"
+        ]
+      },
+      {
+        "title": "Cost optimization",
+        "text": "SHORT DEFINITION\nReducing unnecessary spending while meeting system requirements.\n\nREAL-WORLD EXAMPLE\nA team removes idle VMs and sets billing alerts.",
+        "diagram": [
+          "Usage review",
+          "Right-size",
+          "Budget control"
+        ]
+      }
+    ]
+  },
+  {
+    "title": "SQL & databases — illustrated essentials",
+    "subtitle": "50 short definitions, real-world examples and visual diagrams. Follow the numbered path from basics to interview concepts.",
+    "domain": "sql",
+    "sections": [
+      {
+        "title": "Relational database",
+        "text": "SHORT DEFINITION\nA database organizing data into related tables with defined structure and constraints.\n\nREAL-WORLD EXAMPLE\nA college stores students and offers in separate linked tables.",
+        "diagram": [
+          "Students",
+          "Relationship",
+          "Offers"
+        ]
+      },
+      {
+        "title": "Table",
+        "text": "SHORT DEFINITION\nA named collection of rows with defined columns.\n\nREAL-WORLD EXAMPLE\nThe students table stores one row per student.",
+        "diagram": [
+          "Table",
+          "Rows",
+          "Columns"
+        ]
+      },
+      {
+        "title": "Row",
+        "text": "SHORT DEFINITION\nA single record in a relational table.\n\nREAL-WORLD EXAMPLE\nOne row stores Ananya's student details.",
+        "diagram": [
+          "Table",
+          "One row",
+          "Student record"
+        ]
+      },
+      {
+        "title": "Column",
+        "text": "SHORT DEFINITION\nA named field with a defined type or domain in a table.\n\nREAL-WORLD EXAMPLE\nThe cgpa column stores a student's CGPA value.",
+        "diagram": [
+          "Record",
+          "Column",
+          "Value"
+        ]
+      },
+      {
+        "title": "Data type",
+        "text": "SHORT DEFINITION\nA rule describing the kind of values a column accepts.\n\nREAL-WORLD EXAMPLE\nAn INTEGER identifier differs from a TEXT name.",
+        "diagram": [
+          "Column",
+          "Type rule",
+          "Stored value"
+        ]
+      },
+      {
+        "title": "Primary key",
+        "text": "SHORT DEFINITION\nA constraint uniquely identifying each row and disallowing NULL in its key values.\n\nREAL-WORLD EXAMPLE\nA student ID identifies one student record.",
+        "diagram": [
+          "Student ID",
+          "Unique key",
+          "Row"
+        ]
+      },
+      {
+        "title": "Foreign key",
+        "text": "SHORT DEFINITION\nA constraint relating values to a referenced key in another or the same table.\n\nREAL-WORLD EXAMPLE\nAn offer's student_id references a student.",
+        "diagram": [
+          "Offer key",
+          "Reference",
+          "Student key"
+        ]
+      },
+      {
+        "title": "Unique constraint",
+        "text": "SHORT DEFINITION\nA constraint preventing duplicate non-NULL key values, with NULL behavior depending on the database.\n\nREAL-WORLD EXAMPLE\nA college prevents two students from using one registration number.",
+        "diagram": [
+          "New value",
+          "Uniqueness check",
+          "Accept or reject"
+        ]
+      },
+      {
+        "title": "Not-null constraint",
+        "text": "SHORT DEFINITION\nA rule requiring a column to contain a non-NULL value.\n\nREAL-WORLD EXAMPLE\nEvery student must have a name.",
+        "diagram": [
+          "Insert",
+          "Required field",
+          "Valid row"
+        ]
+      },
+      {
+        "title": "Check constraint",
+        "text": "SHORT DEFINITION\nA rule requiring row values to satisfy a specified condition.\n\nREAL-WORLD EXAMPLE\nA constraint restricts CGPA to a valid range.",
+        "diagram": [
+          "Input",
+          "CHECK rule",
+          "Accepted row"
+        ]
+      },
+      {
+        "title": "CREATE TABLE",
+        "text": "SHORT DEFINITION\nA statement defining a new table and its columns or constraints.\n\nREAL-WORLD EXAMPLE\nCreate a practice table before inserting sample students.",
+        "diagram": [
+          "Definition",
+          "CREATE TABLE",
+          "New table"
+        ]
+      },
+      {
+        "title": "ALTER TABLE",
+        "text": "SHORT DEFINITION\nA statement changing a table's definition, with supported operations varying by database.\n\nREAL-WORLD EXAMPLE\nAdd a phone column to an existing students table.",
+        "diagram": [
+          "Existing table",
+          "ALTER",
+          "New schema"
+        ]
+      },
+      {
+        "title": "DROP TABLE",
+        "text": "SHORT DEFINITION\nA statement removing a table definition and its data.\n\nREAL-WORLD EXAMPLE\nRemove an obsolete temporary practice table.",
+        "diagram": [
+          "Table",
+          "DROP",
+          "Table removed"
+        ]
+      },
+      {
+        "title": "INSERT",
+        "text": "SHORT DEFINITION\nA statement adding rows to a table.\n\nREAL-WORLD EXAMPLE\nAdd a newly registered student.",
+        "diagram": [
+          "Values",
+          "INSERT",
+          "New row"
+        ]
+      },
+      {
+        "title": "SELECT",
+        "text": "SHORT DEFINITION\nA statement retrieving data through a query.\n\nREAL-WORLD EXAMPLE\nList student names from the students table.",
+        "diagram": [
+          "Table",
+          "SELECT",
+          "Result rows"
+        ]
+      },
+      {
+        "title": "WHERE",
+        "text": "SHORT DEFINITION\nA clause filtering individual rows by a condition.\n\nREAL-WORLD EXAMPLE\nSelect students whose CGPA is at least seven.",
+        "diagram": [
+          "Rows",
+          "Condition",
+          "Matching rows"
+        ]
+      },
+      {
+        "title": "UPDATE",
+        "text": "SHORT DEFINITION\nA statement changing existing row values.\n\nREAL-WORLD EXAMPLE\nCorrect a student's CGPA using a precise WHERE condition.",
+        "diagram": [
+          "Target rows",
+          "UPDATE",
+          "Changed values"
+        ]
+      },
+      {
+        "title": "DELETE",
+        "text": "SHORT DEFINITION\nA statement removing rows, optionally restricted by a condition.\n\nREAL-WORLD EXAMPLE\nDelete one obsolete practice record by its ID.",
+        "diagram": [
+          "Table",
+          "DELETE condition",
+          "Remaining rows"
+        ]
+      },
+      {
+        "title": "ORDER BY",
+        "text": "SHORT DEFINITION\nA clause defining the requested ordering of query results.\n\nREAL-WORLD EXAMPLE\nSort students by CGPA descending and then name.",
+        "diagram": [
+          "Result rows",
+          "Sort keys",
+          "Ordered rows"
+        ]
+      },
+      {
+        "title": "DISTINCT",
+        "text": "SHORT DEFINITION\nA modifier removing duplicate result rows.\n\nREAL-WORLD EXAMPLE\nList each department once.",
+        "diagram": [
+          "Repeated values",
+          "DISTINCT",
+          "Unique results"
+        ]
+      },
+      {
+        "title": "INNER JOIN",
+        "text": "SHORT DEFINITION\nA join returning matching combinations of rows from both inputs.\n\nREAL-WORLD EXAMPLE\nList students who have matching offer records.",
+        "diagram": [
+          "Students",
+          "Matching keys",
+          "Offers"
+        ]
+      },
+      {
+        "title": "LEFT JOIN",
+        "text": "SHORT DEFINITION\nA join preserving every left-side row and adding matching right-side values when present.\n\nREAL-WORLD EXAMPLE\nList all students, including those with no offers.",
+        "diagram": [
+          "All students",
+          "Optional match",
+          "Offer or NULL"
+        ]
+      },
+      {
+        "title": "RIGHT JOIN",
+        "text": "SHORT DEFINITION\nA join preserving every right-side row and adding matching left-side values.\n\nREAL-WORLD EXAMPLE\nPreserve all departments even when no student matches.",
+        "diagram": [
+          "Optional students",
+          "Join",
+          "All departments"
+        ]
+      },
+      {
+        "title": "FULL OUTER JOIN",
+        "text": "SHORT DEFINITION\nA join preserving matches and unmatched rows from both sides.\n\nREAL-WORLD EXAMPLE\nCompare two rosters without losing unmatched entries.",
+        "diagram": [
+          "Roster A",
+          "All matches and gaps",
+          "Roster B"
+        ]
+      },
+      {
+        "title": "CROSS JOIN",
+        "text": "SHORT DEFINITION\nA join producing every combination of rows from both inputs.\n\nREAL-WORLD EXAMPLE\nCreate all combinations of rooms and interview time slots.",
+        "diagram": [
+          "Rooms",
+          "Every combination",
+          "Time slots"
+        ]
+      },
+      {
+        "title": "Self join",
+        "text": "SHORT DEFINITION\nJoining a table to another reference to itself.\n\nREAL-WORLD EXAMPLE\nLink employees to their managers in one employees table.",
+        "diagram": [
+          "Employee row",
+          "Same table",
+          "Manager row"
+        ]
+      },
+      {
+        "title": "GROUP BY",
+        "text": "SHORT DEFINITION\nA clause grouping rows so aggregate values can be calculated per group.\n\nREAL-WORLD EXAMPLE\nCount students in each department.",
+        "diagram": [
+          "Rows",
+          "Department groups",
+          "Counts"
+        ]
+      },
+      {
+        "title": "HAVING",
+        "text": "SHORT DEFINITION\nA clause filtering groups after aggregation.\n\nREAL-WORLD EXAMPLE\nKeep departments with more than ten students.",
+        "diagram": [
+          "Groups",
+          "Aggregate condition",
+          "Retained groups"
+        ]
+      },
+      {
+        "title": "COUNT",
+        "text": "SHORT DEFINITION\nAn aggregate counting rows or non-NULL expression values depending on its argument.\n\nREAL-WORLD EXAMPLE\nCOUNT(*) counts all students in a result.",
+        "diagram": [
+          "Rows",
+          "COUNT",
+          "Number"
+        ]
+      },
+      {
+        "title": "SUM",
+        "text": "SHORT DEFINITION\nAn aggregate adding non-NULL numeric values.\n\nREAL-WORLD EXAMPLE\nAdd all recorded offer salaries.",
+        "diagram": [
+          "Numeric values",
+          "SUM",
+          "Total"
+        ]
+      },
+      {
+        "title": "AVG",
+        "text": "SHORT DEFINITION\nAn aggregate computing the mean of non-NULL values.\n\nREAL-WORLD EXAMPLE\nFind average student CGPA.",
+        "diagram": [
+          "Numeric values",
+          "AVG",
+          "Mean"
+        ]
+      },
+      {
+        "title": "MIN and MAX",
+        "text": "SHORT DEFINITION\nAggregates finding the smallest or largest non-NULL values.\n\nREAL-WORLD EXAMPLE\nFind the highest CGPA in a department.",
+        "diagram": [
+          "Values",
+          "Compare",
+          "Extreme value"
+        ]
+      },
+      {
+        "title": "LIKE",
+        "text": "SHORT DEFINITION\nA pattern-matching operator commonly using percent and underscore wildcards.\n\nREAL-WORLD EXAMPLE\nFind names beginning with A using LIKE 'A%'.",
+        "diagram": [
+          "Text",
+          "Pattern",
+          "Match"
+        ]
+      },
+      {
+        "title": "IN",
+        "text": "SHORT DEFINITION\nAn operator testing membership in a value list or subquery result.\n\nREAL-WORLD EXAMPLE\nSelect students in CSE or IT.",
+        "diagram": [
+          "Value",
+          "Allowed set",
+          "Membership"
+        ]
+      },
+      {
+        "title": "BETWEEN",
+        "text": "SHORT DEFINITION\nAn inclusive range test for comparable values.\n\nREAL-WORLD EXAMPLE\nSelect CGPAs between seven and eight inclusive.",
+        "diagram": [
+          "Value",
+          "Lower and upper bounds",
+          "Match"
+        ]
+      },
+      {
+        "title": "IS NULL",
+        "text": "SHORT DEFINITION\nA predicate testing whether a value is NULL.\n\nREAL-WORLD EXAMPLE\nFind students with missing phone information.",
+        "diagram": [
+          "Value",
+          "NULL test",
+          "True or false"
+        ]
+      },
+      {
+        "title": "AND and OR",
+        "text": "SHORT DEFINITION\nLogical operators combining conditions with different truth rules.\n\nREAL-WORLD EXAMPLE\nRequire both CGPA eligibility and zero backlogs.",
+        "diagram": [
+          "Condition A",
+          "Logical operator",
+          "Condition B"
+        ]
+      },
+      {
+        "title": "Aliases",
+        "text": "SHORT DEFINITION\nTemporary names assigned to tables or output expressions in a query.\n\nREAL-WORLD EXAMPLE\nUse s for students to make a join easier to read.",
+        "diagram": [
+          "Original name",
+          "Alias",
+          "Query reference"
+        ]
+      },
+      {
+        "title": "Subquery",
+        "text": "SHORT DEFINITION\nA query nested within another SQL statement.\n\nREAL-WORLD EXAMPLE\nFind students whose CGPA exceeds the overall average.",
+        "diagram": [
+          "Inner query",
+          "Result",
+          "Outer query"
+        ]
+      },
+      {
+        "title": "EXISTS",
+        "text": "SHORT DEFINITION\nA predicate testing whether a subquery returns at least one row.\n\nREAL-WORLD EXAMPLE\nFind students who have at least one offer.",
+        "diagram": [
+          "Student",
+          "Related subquery",
+          "Row exists"
+        ]
+      },
+      {
+        "title": "UNION",
+        "text": "SHORT DEFINITION\nAn operation combining compatible query results and removing duplicate rows.\n\nREAL-WORLD EXAMPLE\nCombine two student lists without duplicate result rows.",
+        "diagram": [
+          "Result A",
+          "UNION",
+          "Result B"
+        ]
+      },
+      {
+        "title": "UNION ALL",
+        "text": "SHORT DEFINITION\nAn operation combining compatible query results while retaining duplicates.\n\nREAL-WORLD EXAMPLE\nMerge event attendance rows including repeated entries.",
+        "diagram": [
+          "Result A",
+          "Append all",
+          "Result B"
+        ]
+      },
+      {
+        "title": "Index",
+        "text": "SHORT DEFINITION\nA data structure that can speed selected lookups at a storage and write-maintenance cost.\n\nREAL-WORLD EXAMPLE\nAn index helps find a student by registration number.",
+        "diagram": [
+          "Search key",
+          "Index",
+          "Matching row"
+        ]
+      },
+      {
+        "title": "View",
+        "text": "SHORT DEFINITION\nA named query exposed like a table, usually without storing its result directly.\n\nREAL-WORLD EXAMPLE\nA view exposes only public student fields.",
+        "diagram": [
+          "Base tables",
+          "Saved query",
+          "View"
+        ]
+      },
+      {
+        "title": "Transaction",
+        "text": "SHORT DEFINITION\nA group of database operations treated as one logical unit.\n\nREAL-WORLD EXAMPLE\nTransfer funds with coordinated debit and credit operations.",
+        "diagram": [
+          "Begin",
+          "Related operations",
+          "Commit or rollback"
+        ]
+      },
+      {
+        "title": "COMMIT",
+        "text": "SHORT DEFINITION\nA statement completing a transaction and making its changes durable according to database guarantees.\n\nREAL-WORLD EXAMPLE\nSave both sides of a successful transfer.",
+        "diagram": [
+          "Transaction",
+          "COMMIT",
+          "Saved changes"
+        ]
+      },
+      {
+        "title": "ROLLBACK",
+        "text": "SHORT DEFINITION\nA statement undoing uncommitted transaction changes.\n\nREAL-WORLD EXAMPLE\nCancel a transfer if its second operation fails.",
+        "diagram": [
+          "Transaction",
+          "ROLLBACK",
+          "Earlier state"
+        ]
+      },
+      {
+        "title": "ACID",
+        "text": "SHORT DEFINITION\nAtomicity, consistency, isolation and durability: properties describing transaction guarantees.\n\nREAL-WORLD EXAMPLE\nA transfer should not leave only its debit applied.",
+        "diagram": [
+          "Atomic changes",
+          "Isolation",
+          "Durable result"
+        ]
+      },
+      {
+        "title": "Normalization",
+        "text": "SHORT DEFINITION\nOrganizing relations to reduce redundancy and undesirable update anomalies.\n\nREAL-WORLD EXAMPLE\nStore department details once rather than repeating them for every student.",
+        "diagram": [
+          "Repeated data",
+          "Decomposition",
+          "Related tables"
+        ]
+      },
+      {
+        "title": "Window function",
+        "text": "SHORT DEFINITION\nA calculation across related rows that retains individual output rows.\n\nREAL-WORLD EXAMPLE\nRank students within each department without collapsing student rows.",
+        "diagram": [
+          "Partition",
+          "Window calculation",
+          "Per-row result"
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Aptitude & reasoning — practical handbook",
+    "subtitle": "Concepts, worked examples, executable practice and assessment preparation",
+    "domain": "apt",
+    "sections": [
+      {
+        "title": "Translate words into quantities",
+        "text": "Write what each symbol represents and include units. Percentage change uses the original value as denominator. Profit percentage typically uses cost price; discount typically uses marked price. A ratio compares quantities in the same units. Before applying a formula, identify which quantity is the base and whether a change happens before or after another change. Successive percentage changes multiply factors rather than simply adding percentages. A 10% rise followed by a 10% fall leaves 99% of the starting value."
+      },
+      {
+        "title": "Work, speed and rates",
+        "text": "Convert completion times into rates when people or machines work together. A person who finishes one job in a hours works at 1/a jobs per hour. Independent rates add only when their contributions are compatible and simultaneous. Speed is distance per unit time. Use a common unit before combining values. Average speed over equal distances is generally not the arithmetic mean of speeds, because the slower segment takes longer. State assumptions about constant speed, breaks and shared work."
+      },
+      {
+        "title": "Averages and proportional reasoning",
+        "text": "Average equals total divided by count. When groups differ in size, compute the combined total and divide by the combined count. Averaging group averages directly is valid only when the weights are equal. To split a total in ratio a:b, divide by a+b to find one part and multiply by the desired number of parts. Use proportional reasoning to estimate an answer before calculating exactly. If a share exceeds the total or a probability exceeds one, revisit the model rather than trusting arithmetic alone."
+      },
+      {
+        "title": "Practice with explanation",
+        "text": "Show the equation, substitute values, compute, then check the result. For mental arithmetic, factor numbers and cancel common factors before multiplication. Keep exact fractions as long as possible and round only the final result to the requested precision. Review errors by category: wrong base, wrong units, misunderstood relationship or calculation slip. Speed improves when repeated mistakes are corrected, not just by completing more questions. In this portal, aptitude practice uses four clickable options, with numerical values rounded to four decimal places when needed."
+      },
+      {
+        "title": "Percentages & profit/loss",
+        "text": "Percentage means a ratio per hundred. Percentage change uses the original value as denominator. Profit percentage normally uses cost price, while discount uses marked price. Successive changes multiply their factors.\n\nWorked example\nA price rises from 200 to 250: increase = 50/200 × 100 = 25%. A 10% rise then 10% fall gives 1.1 × 0.9 = 0.99, a net 1% fall.\n\nCommon mistakes\nWrite units and the original denominator. Check whether your final answer is reasonable.",
+        "code": "percentage_change = (new - old) / old * 100"
+      },
+      {
+        "title": "Averages & weighted means",
+        "text": "Average equals total divided by count. A weighted mean gives each group influence proportional to its size. Do not average group averages directly unless group sizes match.\n\nWorked example\nTwo students average 60 and three average 80. Combined average = (2×60 + 3×80)/5 = 72.\n\nCommon mistakes\nWrite units and the original denominator. Check whether your final answer is reasonable.",
+        "code": "weighted = sum(v*w for v,w in pairs) / sum(w for _,w in pairs)"
+      },
+      {
+        "title": "Time, work & rates",
+        "text": "Convert completion times into work rates. If one person finishes in a days, their rate is 1/a jobs per day. Independent rates add for simultaneous work. Invert the combined rate to get total time.\n\nWorked example\nA finishes in 10 days and B in 15. Their rate is 1/10 + 1/15 = 1/6, so together they take 6 days.\n\nCommon mistakes\nWrite units and the original denominator. Check whether your final answer is reasonable.",
+        "code": "combined_days = 1 / (1/a + 1/b)"
+      },
+      {
+        "title": "Probability & counting",
+        "text": "For equally likely outcomes, probability is favorable outcomes divided by total outcomes. Independent events multiply their probabilities. Mutually exclusive alternatives add. Check whether order matters before counting.\n\nWorked example\nA fair die has six outcomes. Even values are 2,4,6, giving probability 3/6 = 1/2. Two independent heads have probability 1/2 × 1/2 = 1/4.\n\nCommon mistakes\nWrite units and the original denominator. Check whether your final answer is reasonable.",
+        "code": "p_two_heads = (1/2) * (1/2)"
+      },
+      {
+        "title": "Ratios & proportions",
+        "text": "A ratio compares quantities in the same units. Divide a total according to the sum of ratio parts. Direct proportion means quantities scale together; inverse proportion means their product stays constant.\n\nWorked example\nSplit 500 in the ratio 2:3. There are five parts, each worth 100. The shares are 200 and 300.\n\nCommon mistakes\nWrite units and the original denominator. Check whether your final answer is reasonable.",
+        "code": "part_a = total * a / (a + b)"
+      },
+      {
+        "title": "Logical reasoning & sequences",
+        "text": "Look for differences, ratios or alternating patterns in sequences. For syllogisms, use only the premises: avoid assuming the reverse of an implication. All A are B does not imply all B are A.\n\nWorked example\nSequence 2,5,8,11 adds 3 each time; next is 14. If all developers code, we cannot conclude everyone who codes is a developer.\n\nCommon mistakes\nWrite units and the original denominator. Check whether your final answer is reasonable.",
+        "code": "sequence = [2 + 3*i for i in range(5)]"
+      },
+      {
+        "title": "Worked task 1: Mixed aptitude · Question 1",
+        "text": "A class has 100 students. 20% pass an aptitude test. How many pass?\nA. 22\nB. 24\nC. 18\nD. 20\n\nAnswer: 20\n\nReasoning\nStudents passing = 100 × 20/100 = 20."
+      },
+      {
+        "title": "Worked task 2: Mixed aptitude · Question 2",
+        "text": "A bag costs ₹500 and sells for ₹550. What is the profit percentage on cost?\nA. 12\nB. 9\nC. 10\nD. 11\n\nAnswer: 10\n\nReasoning\nProfit = ₹50. Profit percentage = profit ÷ cost × 100."
+      },
+      {
+        "title": "Worked task 3: Mixed aptitude · Question 3",
+        "text": "Five scores are 5, 7, 9, 11, 13. What is their average?\nA. 8\nB. 9\nC. 10\nD. 11\n\nAnswer: 9\n\nReasoning\nAdd the five scores and divide by five. Equally spaced values have the middle value as their mean."
+      },
+      {
+        "title": "Worked task 4: Mixed aptitude · Question 4",
+        "text": "Split ₹500 between A and B in the ratio 2:3. What is A's share in rupees?\nA. 200\nB. 220\nC. 240\nD. 180\n\nAnswer: 200\n\nReasoning\nTotal parts = 5. A's share = 500 × 2/5."
+      },
+      {
+        "title": "Worked task 5: Mixed aptitude · Question 5",
+        "text": "A worker makes 60 identical parts in 2 hours. At the same rate, how many parts can be made in 4 hours?\nA. 132\nB. 144\nC. 108\nD. 120\n\nAnswer: 120\n\nReasoning\nHourly rate = 60/2. Multiply that rate by 4 hours."
+      },
+      {
+        "title": "Worked task 6: Mixed aptitude · Question 6",
+        "text": "A bus travels 100 km in 3 hours at a constant speed. What is its speed in km/h?\nA. 39.9999\nB. 30\nC. 33.3333\nD. 36.6666\n\nAnswer: 33.3333\n\nReasoning\nSpeed = distance ÷ time."
+      },
+      {
+        "title": "Worked task 7: Mixed aptitude · Question 7",
+        "text": "Find simple interest in rupees on ₹1000 at 2% per year for 3 years.\nA. 54\nB. 60\nC. 66\nD. 72\n\nAnswer: 60\n\nReasoning\nSimple interest = principal × annual percentage rate × years ÷ 100."
+      },
+      {
+        "title": "Worked task 8: Mixed aptitude · Question 8",
+        "text": "₹1000 earns 2% interest compounded annually for two years. What is the final amount in rupees?\nA. 1040.4\nB. 1144.44\nC. 1248.48\nD. 936.36\n\nAnswer: 1040.4\n\nReasoning\nAmount = 1000 × (1 + 2/100)². This asks for the amount, not interest alone."
+      },
+      {
+        "title": "Worked task 9: Mixed aptitude · Question 9",
+        "text": "A bag contains 5 red and 5 blue balls. One ball is chosen uniformly at random. What is the probability of red, expressed as a percentage?\nA. 55\nB. 60\nC. 45\nD. 50\n\nAnswer: 50\n\nReasoning\nFavourable outcomes / total outcomes = 5/10; multiply by 100 for a percentage."
+      },
+      {
+        "title": "Worked task 10: Mixed aptitude · Question 10",
+        "text": "There are 7 candidates. In how many ways can a captain and a vice-captain be chosen if one person cannot hold both posts?\nA. 50.4\nB. 37.8\nC. 42\nD. 46.2\n\nAnswer: 42\n\nReasoning\nThe posts are distinct: 7 choices for captain, then 6 for vice-captain."
+      },
+      {
+        "title": "Independent practice and review",
+        "text": "1. Mixed aptitude · Question 1\nA class has 140 students. 30% pass an aptitude test. How many pass?\nA. 50.4\nB. 37.8\nC. 42\nD. 46.2\n\n2. Mixed aptitude · Question 2\nA bag costs ₹700 and sells for ₹770. What is the profit percentage on cost?\nA. 9\nB. 10\nC. 11\nD. 12\n\n3. Mixed aptitude · Question 3\nFive scores are 7, 9, 11, 13, 15. What is their average?\nA. 11\nB. 12.1\nC. 13.2\nD. 9.9\n\n4. Mixed aptitude · Question 4\nSplit ₹700 between A and B in the ratio 4:5. What is A's share in rupees?\nA. 342.2222\nB. 373.3333\nC. 280\nD. 311.1111\n\n5. Mixed aptitude · Question 5\nA worker makes 84 identical parts in 4 hours. At the same rate, how many parts can be made in 6 hours?\nA. 151.2\nB. 113.4\nC. 126\nD. 138.6\n\n6. Mixed aptitude · Question 6\nA bus travels 140 km in 5 hours at a constant speed. What is its speed in km/h?\nA. 25.2\nB. 28\nC. 30.8\nD. 33.6\n\n7. Mixed aptitude · Question 7\nFind simple interest in rupees on ₹1400 at 4% per year for 5 years.\nA. 280\nB. 308\nC. 336\nD. 252\n\n8. Mixed aptitude · Question 8\n₹1400 earns 4% interest compounded annually for two years. What is the final amount in rupees?\nA. 1665.664\nB. 1817.088\nC. 1362.816\nD. 1514.24\n\n9. Mixed aptitude · Question 9\nA bag contains 7 red and 7 blue balls. One ball is chosen uniformly at random. What is the probability of red, expressed as a percentage?\nA. 60\nB. 45\nC. 50\nD. 55\n\n10. Mixed aptitude · Question 10\nThere are 9 candidates. In how many ways can a captain and a vice-captain be chosen if one person cannot hold both posts?\nA. 64.8\nB. 72\nC. 79.2\nD. 86.4\n\nContinue in the Question bank to submit solutions, receive immediate feedback and unlock your next set of 50. Record why a solution failed, not only whether it passed."
+      },
+      {
+        "title": "Assessment checklist",
+        "text": "Before your assessment, explain the main concepts without reading the guide, solve at least three unfamiliar variants, and review every failed test.\n\nThe portal assessment is self-directed practice, not a proctored examination. Your certificate records the percentage achieved on the submitted tasks. It does not certify job eligibility or represent an accredited college award."
+      }
+    ]
+  }
+]

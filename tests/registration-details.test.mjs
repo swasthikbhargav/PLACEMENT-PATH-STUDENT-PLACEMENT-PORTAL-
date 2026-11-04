@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import ExcelJS from 'exceljs';
+import {students,companies} from '../shared/data.js';
+import {demoRegistrations,seniorExperiences} from '../shared/companyExperiences.js';
+import {registrationDetails,registrationRows,initialApplication} from '../shared/driveTracking.js';
+import {registrationWorkbook} from '../shared/registrationWorkbook.js';
+import {resumeUpdates,detailedResume} from '../shared/academy.js';
+const records=demoRegistrations(students,companies);
+for(const d of companies)assert.equal(records.filter(a=>a.driveId===d.id).length,20);
+assert.equal(demoRegistrations(students,companies,records).length,0);
+assert.equal(records.some(a=>a.regNo==='61782323112001'),false,'main demo login stays unregistered for live demo');
+assert.ok(records.every(a=>a.isDemo));
+const details=registrationDetails(students[0],{section:'B',tenthPercentage:'92.5',twelfthPercentage:'88'});
+assert.equal(details.tenthPercentage,92.5);
+for(const body of [{cgpa:11},{tenthPercentage:''},{twelfthPercentage:101},{email:'bad'},{department:'invalid'},{section:''}])assert.throws(()=>registrationDetails(students[0],body));
+const a=initialApplication({...students[0],...details},companies[0]);
+assert.equal(registrationRows([a],[{...students[0],tenthPercentage:20}])[0].tenthPercentage,92.5,'export preserves submitted snapshot');
+const rows=registrationRows(records.filter(a=>a.driveId===companies[0].id),students);
+const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(await registrationWorkbook(rows,companies[0].name));
+assert.equal(workbook.worksheets[0].rowCount,21);assert.equal(workbook.worksheets[0].getColumn(8).header,undefined); // loaded headers are cells
+assert.equal(workbook.worksheets[0].getCell('H1').value,'10th marks (%)');
+assert.equal(workbook.worksheets[0].getRow(1).values.includes('Resume score'),false);
+assert.equal(workbook.worksheets[0].getCell('L2').value,'Sample');
+const extracted=resumeUpdates(detailedResume('Test Student\n10th: 91.5%\n12th: 87%\nCGPA: 8.2'));
+assert.equal(extracted.tenthPercentage,91.5);assert.equal(extracted.twelfthPercentage,87);
+assert.ok(seniorExperiences(companies[0]).some(s=>s.outcome==='Rejected'&&s.rounds.length===2));
+console.log('PASS: 20 demo registrations per company, idempotent seed, validation, registration snapshots, 20-row Excel without resume scores, school mark extraction, senior round examples.');

@@ -1,0 +1,141 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build PlacementPath",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Build PlacementPath (Bypass Policy)",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -NoProfile -Command \"npm run build\"",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Build PlacementPath (Bypass Policy)",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -NoProfile -Command \"npm run build\"",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Build PlacementPath (Bypass Policy)",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -NoProfile -Command \"npm run build\"",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Restart PlacementPath backend",
+			"type": "shell",
+			"command": "cmd /C \"taskkill /F /IM node.exe /IM npm.exe /IM vite.exe /IM npx.exe >nul 2>nul & cd /d \"C:\\Users\\shiva317\\Documents\\PLACEMENT PATH (STUDENT PLACEMENT PORTAL)\" & npm run server\"",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Restart PlacementPath backend",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -NoProfile -Command \"taskkill /F /IM node.exe /IM npm.exe /IM vite.exe /IM npx.exe 2>$null; Set-Location 'C:\\Users\\shiva317\\Documents\\PLACEMENT PATH (STUDENT PLACEMENT PORTAL)'; npm run server\"",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Kill Node processes",
+			"type": "shell",
+			"command": "taskkill /F /IM node.exe",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Start PlacementPath backend",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -NoProfile -Command \"Set-Location 'C:\\Users\\shiva317\\Documents\\PLACEMENT PATH (STUDENT PLACEMENT PORTAL)'; npm run server\"",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Set project directory",
+			"type": "shell",
+			"command": "cd /d \"C:\\Users\\shiva317\\Documents\\PLACEMENT PATH (STUDENT PLACEMENT PORTAL)\"",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "List short path",
+			"type": "shell",
+			"command": "cmd /c \"dir /x \"C:\\Users\\shiva317\\Documents\"\"",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Start PlacementPath backend",
+			"type": "shell",
+			"command": "cmd /c \"cd /d C:\\Users\\shiva317\\Documents\\PLACEM~1 && npm run server\"",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Start PlacementPath backend",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -NoProfile -Command \"Set-Location C:\\Users\\shiva317\\Documents\\PLACEM~1; npm run server\"",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Start PlacementPath backend",
+			"type": "shell",
+			"command": "npm run server",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Start PlacementPath backend",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -NoProfile -Command \"npm run server\"",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Restart backend via PowerShell script",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -NoProfile -File .\\restart-server.ps1",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Restart frontend via PowerShell script",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -NoProfile -File .\\restart-frontend.ps1",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

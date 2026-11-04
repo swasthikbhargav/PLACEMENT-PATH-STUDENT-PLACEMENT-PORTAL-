@@ -1,0 +1,12 @@
+// Judge0-compatible transport. No student source is executed on the Express host.
+export async function runRemote({language,code,tests},env=process.env,request=fetch){
+ const url=env.JUDGE0_URL;let ids;try{ids=JSON.parse(env.JUDGE0_LANGUAGE_IDS||'{}')}catch{throw Error('Compiler language configuration is invalid.')}
+ if(!url||!Number.isInteger(ids[language]))throw Error('Compiler not configured for this language. Ask your coordinator to configure Judge0.');
+ if(!['java','c','cpp'].includes(language)||typeof code!=='string'||code.length>30000||!Array.isArray(tests)||tests.length<1||tests.length>3||tests.some(t=>typeof t.stdin!=='string'||t.stdin.length>10000||typeof t.expected!=='string'||t.expected.length>10000))throw Error('Invalid code or test input.');
+ const base=new URL(url);if(base.protocol!=='https:'&&!(base.protocol==='http:'&&['localhost','127.0.0.1','judge0'].includes(base.hostname)))throw Error('Use HTTPS for the compiler service.');
+ const headers={'Content-Type':'application/json',...(env.JUDGE0_TOKEN?{'X-Auth-Token':env.JUDGE0_TOKEN}:{}),...(env.JUDGE0_RAPIDAPI_KEY?{'X-RapidAPI-Key':env.JUDGE0_RAPIDAPI_KEY,'X-RapidAPI-Host':base.host}:{})};
+ const signal=AbortSignal.timeout(45000);const call=async(path,body)=>{const r=await request(url.replace(/\/$/,'')+path,{method:body?'POST':'GET',headers,signal,redirect:'error',...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error('Compiler service returned '+r.status+'. Check quota and configuration.');return r.json()};
+ const normalized=s=>String(s||'').trim().replace(/\s+/g,' ');const results=[];
+ for(const test of tests){const created=await call('/submissions?base64_encoded=false&wait=false',{language_id:ids[language],source_code:code,stdin:test.stdin,cpu_time_limit:3,wall_time_limit:5,memory_limit:128000,max_file_size:256,enable_network:false});if(!created.token)throw Error('Compiler did not return a submission token.');let result;for(let i=0;i<30;i++){result=await call('/submissions/'+encodeURIComponent(created.token)+'?base64_encoded=false');if(result.status?.id>2)break;await new Promise(r=>setTimeout(r,400))}if(!result||result.status?.id<=2)throw Error('Compiler queue timed out. Try again later.');const output=result.stdout||'';results.push({pass:result.status?.id===3&&normalized(output)===normalized(test.expected),actual:output||result.compile_output||result.stderr||result.status?.description,expected:test.expected})}
+ return {results};
+}
